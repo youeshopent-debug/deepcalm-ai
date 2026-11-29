@@ -1,11 +1,9 @@
-export type CycleCount = 6 | 5 | 4
-
 export interface SleepOption {
-  cycles: CycleCount
+  hoursInBed: number
   bedtime: string
 }
 
-const CYCLE_MIN = 90
+const HOURS_IN_BED = [9, 8, 7]
 const DAY_MIN = 24 * 60
 
 function fmt(minutes: number): string {
@@ -17,8 +15,8 @@ function fmt(minutes: number): string {
 
 export function calculateBedtimes(wakeHour: number, wakeMinute: number): SleepOption[] {
   const wakeTotal = wakeHour * 60 + wakeMinute
-  return [6, 5, 4].map((cycles) => ({
-    cycles: cycles as CycleCount,
-    bedtime: fmt(wakeTotal - cycles * CYCLE_MIN),
+  return HOURS_IN_BED.map((hoursInBed) => ({
+    hoursInBed,
+    bedtime: fmt(wakeTotal - hoursInBed * 60),
   }))
 }

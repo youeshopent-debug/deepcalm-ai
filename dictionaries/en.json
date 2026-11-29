@@ -58,20 +58,23 @@
   },
   "sleepCalculator": {
     "title": "AI Sleep Calculator",
-    "subtitle": "Based on the 90-minute REM sleep cycle, find your optimal bedtime scientifically",
+    "subtitle": "Work back from your wake-up time to allow 7, 8 or 9 hours in bed",
     "wake_label": "What time do you want to wake up?",
     "energetic": "Fully Refreshed",
     "good": "Well Rested",
     "fair": "Fair",
-    "result_title": "Recommended Bedtimes",
+    "result_title": "Example bedtimes",
     "calculate": "Calculate",
     "cycles": "Cycles",
     "bedtime": "Bedtime",
     "feel": "Morning Feel",
     "tip": "Choose your desired wake-up time and we'll calculate the optimal bedtimes. Aim for 5-6 complete sleep cycles.",
-    "wake_time_hint": "Select your desired wake-up time and we'll calculate the optimal bedtimes based on your 90-minute sleep cycle",
+    "wake_time_hint": "Choose when you plan to wake up. Actual time asleep may be shorter, so allow for falling asleep and time awake overnight.",
     "deep_sleep": "Deep Sleep · Physical Restoration & Immunity",
-    "light_sleep": "Light Sleep · Transition & Relaxation"
+    "light_sleep": "Light Sleep · Transition & Relaxation",
+    "time_in_bed": "Time in bed",
+    "hours": "hours",
+    "source_label": "Sleep duration guidance (CDC)"
   },
   "audio": {
     "title": "AI Mood Audio",

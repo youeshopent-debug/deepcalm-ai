@@ -13,6 +13,7 @@
 import type { Locale } from '@/types'
 import type { TopicContent } from './topics'
 import { generateDefaultContent } from './topic-content-templates'
+import { mindfulnessGuides } from './mindfulness-guides'
 
 /* ================================================================
  * 主题 → 类别映射表（与 topics.ts CATEGORY_MAP 一致）
@@ -698,6 +699,11 @@ export function initCustomContent(
 
   for (const slug of allSlugs) {
     register(slug, (lang, topic) => {
+      if (lang === 'zh' || lang === 'en') {
+        const guide = mindfulnessGuides[slug]?.[lang]
+        if (guide) return guide
+      }
+
       const category = SLUG_CATEGORY[slug] || 'sleep'
 
       // 1. 调用 generateDefaultContent 获取类别级基础内容

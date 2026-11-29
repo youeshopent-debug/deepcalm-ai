@@ -58,19 +58,22 @@
   },
   "sleepCalculator": {
     "title": "Kalkulator Tidur AI",
-    "subtitle": "Berdasarkan kitaran tidur REM 90 minit, cari waktu tidur optimum anda secara saintifik",
+    "subtitle": "Kira waktu masuk tidur untuk 7, 8 atau 9 jam di katil",
     "wake_label": "Pukul berapa anda mahu bangun?",
     "energetic": "Bertenaga Penuh",
     "good": "Cukup Rehat",
     "fair": "Sederhana",
-    "result_title": "Waktu Tidur Disyorkan",
+    "result_title": "Contoh waktu masuk tidur",
     "cycles": "Kitaran",
     "bedtime": "Waktu Tidur",
     "feel": "Perasaan Pagi",
     "tip": "Pilih waktu bangun yang diingini dan kami akan mengira waktu tidur yang optimum. Sasarkan 5-6 kitaran tidur lengkap.",
-    "wake_time_hint": "Pilih waktu bangun yang diingini dan kami akan mengira waktu tidur berdasarkan kitaran tidur 90 minit anda",
+    "wake_time_hint": "Pilih waktu bangun. Tempoh tidur sebenar mungkin lebih pendek. Ambil kira masa untuk terlena dan terjaga pada waktu malam.",
     "deep_sleep": "Tidur Nyenyak · Pemulihan Fizikal & Imuniti",
-    "light_sleep": "Tidur Ringan · Peralihan & Relaksasi"
+    "light_sleep": "Tidur Ringan · Peralihan & Relaksasi",
+    "time_in_bed": "Masa di katil",
+    "hours": "jam",
+    "source_label": "Panduan tempoh tidur (CDC)"
   },
   "audio": {
     "title": "Audio Mood AI",

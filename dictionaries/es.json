@@ -61,7 +61,7 @@
   },
   "sleepCalculator": {
     "title": "Calculadora de Sueño",
-    "subtitle": "Calcula la hora óptima para acostarte o despertarte",
+    "subtitle": "Calcula la hora de acostarte para pasar 7, 8 o 9 horas en la cama",
     "bedtime": "Calcular hora de acostarse",
     "wakeTime": "Calcular hora de despertar",
     "calculate": "Calcular",
@@ -77,7 +77,12 @@
     "options": {
       "remCycle": "90 min (ciclo estándar)",
       "lightSleep": "Despertar en sueño ligero"
-    }
+    },
+    "result_title": "Ejemplos de horas para acostarte",
+    "wake_time_hint": "Elige la hora a la que piensas levantarte. Podrías dormir menos, así que ten en cuenta el tiempo que tardas en dormirte y los despertares nocturnos.",
+    "time_in_bed": "Tiempo en cama",
+    "hours": "horas",
+    "source_label": "Orientación sobre la duración del sueño (CDC)"
   },
   "audio": {
     "insects": "Insectos Nocturnos",

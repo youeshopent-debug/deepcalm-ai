@@ -651,10 +651,13 @@ const TOPIC_REFERENCES: Record<string, string[]> = {
     "https://www.nimh.nih.gov/health/topics/anxiety-disorders",
   ],
   meditation: [
+    "https://www.nccih.nih.gov/health/meditation-and-mindfulness-effectiveness-and-safety",
     "https://pubmed.ncbi.nlm.nih.gov/24395196/",
     "https://pubmed.ncbi.nlm.nih.gov/26159107/",
     "https://pubmed.ncbi.nlm.nih.gov/27553073/",
   ],
+  journaling: ["https://pubmed.ncbi.nlm.nih.gov/35304431/"],
+  "body-scan": ["https://www.nccih.nih.gov/health/meditation-and-mindfulness-effectiveness-and-safety"],
 }
 
 export function getTopicContent(slug: string, lang: Locale): TopicContent {

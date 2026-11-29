@@ -61,7 +61,7 @@
   },
   "sleepCalculator": {
     "title": "睡眠計算機",
-    "subtitle": "最適な就寝時間または起床時間を計算",
+    "subtitle": "起床時刻から7・8・9時間さかのぼり、就床時刻の目安を計算します",
     "bedtime": "就寝時間を計算",
     "wakeTime": "起床時間を計算",
     "calculate": "計算",
@@ -77,7 +77,12 @@
     "options": {
       "remCycle": "90分（標準サイクル）",
       "lightSleep": "ライトスリープで目覚める"
-    }
+    },
+    "result_title": "就床時刻の例",
+    "wake_time_hint": "起床予定時刻を選んでください。寝つくまでの時間や夜間に目が覚める時間を考慮してください。",
+    "time_in_bed": "ベッドで過ごす時間",
+    "hours": "時間",
+    "source_label": "睡眠時間の目安（CDC）"
   },
   "audio": {
     "insects": "夏の虫の声",

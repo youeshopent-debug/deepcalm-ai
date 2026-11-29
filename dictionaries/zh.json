@@ -57,19 +57,22 @@
   },
   "sleepCalculator": {
     "title": "AI 睡眠计算器",
-    "subtitle": "基于 90 分钟 REM 睡眠周期，科学计算最佳入睡时间",
+    "subtitle": "按计划起床时间倒推 7、8、9 小时的上床时间",
     "wake_label": "你希望几点醒来？",
     "energetic": "精力充沛",
     "good": "状态良好",
     "fair": "勉强可以",
-    "result_title": "建议入睡时间",
+    "result_title": "参考上床时间",
     "cycles": "周期数",
     "bedtime": "入睡时间",
     "feel": "醒来感受",
     "tip": "选择你希望起床的时间，计算机会自动计算对应的入睡时间。建议保持 5-6 个完整周期。",
-    "wake_time_hint": "选择你希望的起床时间，系统将根据 90 分钟睡眠周期自动计算最佳入睡时间",
+    "wake_time_hint": "选择计划起床时间，查看对应的在床时长。实际睡眠可能更短，请给入睡和夜间醒来留出时间。",
     "deep_sleep": "深度睡眠 · 身体修复与免疫重建",
-    "light_sleep": "浅度睡眠 · 过渡放松与准备"
+    "light_sleep": "浅度睡眠 · 过渡放松与准备",
+    "time_in_bed": "在床时长",
+    "hours": "小时",
+    "source_label": "睡眠时长参考（CDC）"
   },
   "audio": {
     "title": "AI 情绪音频",
