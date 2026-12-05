@@ -72,7 +72,7 @@ export default function ThemeSwitcher() {
   const current = themes.find((t) => t.key === theme) ?? themes[0]
 
   return (
-    <div className="fixed bottom-6 right-6 z-[110]">
+    <div data-ambient-theme className="fixed bottom-6 right-6 z-[110]">
       <button
         ref={btnRef}
         onClick={() => setOpen(!open)}

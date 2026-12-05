@@ -682,3 +682,22 @@ body {
 [data-cookie-notice] + main.short-home {
   padding-top: 1rem;
 }
+
+/* Keep ambience controls accessible without covering the first mobile actions. */
+@media (max-width: 639px) {
+  main.short-home + .chat-page-floaters,
+  main#ai-counselor + .chat-page-floaters {
+    position: relative;
+    z-index: 12;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    padding: 0 16px 16px;
+  }
+  main.short-home + .chat-page-floaters :is([data-ambient-audio], [data-ambient-theme]),
+  main#ai-counselor + .chat-page-floaters :is([data-ambient-audio], [data-ambient-theme]) {
+    position: relative;
+    inset: auto;
+  }
+}

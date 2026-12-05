@@ -39,7 +39,7 @@ export default function ShortHome({ journalAvailable }: { journalAvailable?: boo
         <Image src="/images/sleep-forest.webp" alt="" fill priority sizes="(min-width: 1152px) 1104px, 100vw" className="-z-20 object-cover object-[45%_55%]" />
         <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(9,29,21,0.94),rgba(11,33,24,0.70)_65%,rgba(16,37,25,0.52))]" />
         <p className="mb-4 flex items-center gap-2 text-xs font-semibold tracking-[0.15em] text-[#c9edd2]"><span aria-hidden="true" className="size-2 rounded-full border border-current" />{eyebrow}</p>
-        <h1 className="max-w-3xl text-balance text-[2.15rem] font-semibold leading-tight text-[#f4faf6] sm:text-6xl">{title}</h1>
+        <h1 className="max-w-3xl text-[2.15rem] font-semibold leading-tight text-[#f4faf6] sm:text-6xl">{locale === "zh" ? <>今晚，先给自己<br className="sm:hidden" />一分钟。</> : title}</h1>
         <p className="mt-4 max-w-xl text-pretty text-sm leading-relaxed text-[#edf7f1] sm:text-lg">{intro}</p>
         <button type="button" onClick={() => setRelaxing(true)} className={`mt-6 flex min-h-12 max-w-full items-center gap-4 rounded-xl bg-[#c9f0d3] px-4 py-3 text-left font-semibold text-[#132723] hover:bg-[#d8f9eb] ${focus}`}>
           {relax}<ArrowRight aria-hidden="true" className="size-5 shrink-0" />

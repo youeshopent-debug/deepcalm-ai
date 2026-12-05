@@ -51,13 +51,13 @@ export default function LangLayout({
           <Header />
           <CookieConsent locale={safeLocale} />
           {children}
-          <SitemapFooter />
-          <MedicalDisclaimer locale={safeLocale} />
           <div className="chat-page-floaters">
             <FloatingCounselor />
             <ThemeSwitcher />
             <AudioFloatingTray />
           </div>
+          <SitemapFooter />
+          <MedicalDisclaimer locale={safeLocale} />
         </div>
       </ThemeProvider>
     </LanguageProvider>

@@ -118,7 +118,7 @@ export default function AudioFloatingTray() {
   }
 
   return (
-    <div ref={trayRef} className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-3 sm:bottom-6 sm:left-6 z-[100]">
+    <div ref={trayRef} data-ambient-audio className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-3 sm:bottom-6 sm:left-6 z-[100]">
       <button
         type="button"
         aria-expanded={expanded}
