@@ -15,6 +15,16 @@ const BREATHING_LABELS: Record<string, { title: string; inhale: string; hold: st
   es: { title: "🧘 Respiración 4-7-8", inhale: "Inhala 4s…", hold: "Retén 7s…", exhale: "Exhala 8s…", done: "✨ ¿Cómo te sientes? Que esta calma te acompañe" },
 }
 
+const CLOSE_COPY: Record<string, [string, string]> = {
+  zh: ["关闭放松练习", "随时可以停止，按舒服的节奏呼吸。"],
+  en: ["Close the wind-down", "Stop anytime. Breathe at a pace that feels comfortable."],
+  ms: ["Tutup latihan relaksasi", "Berhenti bila-bila masa. Bernafas mengikut rentak yang selesa."],
+  ja: ["リラックスを終了", "いつでも中止できます。楽なペースで呼吸してください。"],
+  ko: ["휴식 닫기", "언제든 멈출 수 있습니다. 편한 속도로 호흡하세요."],
+  th: ["ปิดแบบฝึกผ่อนคลาย", "หยุดได้ทุกเมื่อ หายใจตามจังหวะที่สบาย"],
+  es: ["Cerrar la pausa", "Puedes parar cuando quieras. Respira a un ritmo cómodo."],
+}
+
 type Phase = "inhale" | "hold" | "exhale" | "done"
 
 const TOTAL_ROUNDS = 3
@@ -22,6 +32,7 @@ const TOTAL_ROUNDS = 3
 export default function BreathingGuide({ onClose }: { onClose: () => void }) {
   const { locale } = useLanguage()
   const labels = BREATHING_LABELS[locale] || BREATHING_LABELS.en
+  const [closeLabel, closeHint] = CLOSE_COPY[locale] ?? CLOSE_COPY.en
 
   const [phase, setPhase] = useState<Phase>("inhale")
   const [round, setRound] = useState(1)
@@ -111,6 +122,9 @@ export default function BreathingGuide({ onClose }: { onClose: () => void }) {
 
   return (
     <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={labels.title}
       className={`fixed inset-0 z-[999] flex items-center justify-center transition-opacity duration-500 ${
         visible ? "opacity-100" : "opacity-0 pointer-events-none"
       }`}
@@ -122,7 +136,7 @@ export default function BreathingGuide({ onClose }: { onClose: () => void }) {
       <button
         onClick={handleManualClose}
         className="absolute top-6 right-6 z-10 p-2 rounded-full border border-[#91b9ab] bg-[#203b33] text-[#f4faf6] hover:bg-[#25443a] transition-all"
-        aria-label="Close"
+        aria-label={closeLabel}
       >
         <X className="w-5 h-5" />
       </button>
@@ -197,7 +211,7 @@ export default function BreathingGuide({ onClose }: { onClose: () => void }) {
 
         {/* Hint */}
         <p className="mt-10 text-[#d6e8df] text-[10px] tracking-wide">
-          {locale === "zh" ? "点击任意位置可关闭" : "Tap anywhere to close"}
+          {closeHint}
         </p>
       </div>
     </div>

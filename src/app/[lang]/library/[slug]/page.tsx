@@ -5,6 +5,7 @@ import { getDict, tt } from "@/lib/getDict"
 import { notFound } from "next/navigation"
 import Breadcrumb from "@/components/Breadcrumb"
 import LibraryCard from "@/components/LibraryCard"
+import JournalingPractice from "@/components/JournalingPractice"
 import AiEntrance from "@/components/AiEntrance"
 import ExternalReferences from "@/components/ExternalReferences"
 import SsrAccordion from "@/components/SsrAccordion"
@@ -68,7 +69,7 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
   if (!topic) return {}
   const catName = CATEGORY_NAMES[topic.category]?.[locale] || topic.category
   const suffix = locale === "zh" ? "心理健康指南" : locale === "ms" ? "Panduan Kesihatan Mental" : locale === "ja" ? "メンタルヘルスガイド" : locale === "ko" ? "정신 건강 가이드" : locale === "th" ? "คู่มือสุขภาพจิต" : locale === "es" ? "Guía de Salud Mental" : "Mental Health Guide"
-  const seoTitle = `${topic.title} | ${catName} ${suffix} - DeepCalm AI`
+  const seoTitle = slug === "journaling" ? `${topic.title} | DeepCalm AI` : `${topic.title} | ${catName} ${suffix} - DeepCalm AI`
   return {
     title: seoTitle,
     description: topic.description,
@@ -104,6 +105,9 @@ export default async function LibraryDetailPage({ params }: { params: Promise<{ 
   const dictEn = getDict("en")
   const dictZh = getDict("zh")
   const content = getTopicContent(slug, locale)
+  if (slug === "journaling") {
+    return <JournalingPractice locale={locale} title={topic.title} description={topic.description} content={content} references={topic.references ?? []} />
+  }
 
   const catColor = categoryColors[topic.category] || "from-sky-500/10 to-sky-500/5"
   const icon = categoryIcon[topic.category] || "📖"

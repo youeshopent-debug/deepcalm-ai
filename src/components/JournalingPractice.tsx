@@ -1,0 +1,70 @@
+import Link from "next/link"
+import { ArrowDown, ArrowRight, BookOpen } from "lucide-react"
+import type { Locale } from "@/types"
+import type { TopicContent } from "@/content/topics"
+
+type Words = [string, string, string, string, string, string, string, string, string, string]
+const words: Record<Locale, Words> = {
+  zh: ["资料库", "实用练习", "三行模板 · 附填写示例", "今晚可以这样写", "查看空白模板", "把下面三行复制到自己的纸本或笔记里。", "来源与边界", "日记写作研究综述", "睡前先放松一分钟", "这是自我记录练习，不是诊断或治疗。"],
+  en: ["Library", "Practical exercise", "Three-line template · Worked example", "Try this tonight", "View the blank template", "Copy these lines to your own notebook or notes app.", "Sources and limits", "Review of journaling research", "Try a one-minute wind-down", "This is a reflection exercise, not diagnosis or treatment."],
+  ms: ["Perpustakaan", "Latihan praktikal", "Templat tiga baris · Contoh", "Cuba malam ini", "Lihat templat kosong", "Salin baris ini ke buku nota atau aplikasi nota anda.", "Sumber dan batasan", "Ulasan penyelidikan tentang jurnal", "Cuba relaks selama satu minit", "Ini latihan refleksi, bukan diagnosis atau rawatan."],
+  ja: ["ライブラリー", "実践ガイド", "三行テンプレート・記入例", "今夜の書き方", "空欄のテンプレートを見る", "この三行を手帳やメモアプリに写してください。", "出典と注意点", "日記に関する研究レビュー", "眠る前の1分リラックス", "振り返りのための練習であり、診断や治療ではありません。"],
+  ko: ["자료실", "실천 연습", "세 줄 양식 · 작성 예시", "오늘 밤 이렇게 적어 보세요", "빈 양식 보기", "아래 세 줄을 공책이나 메모 앱에 옮겨 적어 보세요.", "출처와 한계", "일기 쓰기 연구 검토", "잠들기 전 1분 휴식", "자기 성찰을 위한 연습이며 진단이나 치료가 아닙니다."],
+  th: ["คลังบทความ", "แบบฝึกปฏิบัติ", "แบบสามบรรทัด · พร้อมตัวอย่าง", "ลองเขียนแบบนี้คืนนี้", "ดูแบบฟอร์มเปล่า", "คัดลอกสามบรรทัดนี้ลงสมุดหรือแอปจดบันทึกของคุณ", "แหล่งอ้างอิงและข้อจำกัด", "บททบทวนงานวิจัยเรื่องการเขียนบันทึก", "ลองผ่อนคลายก่อนนอน 1 นาที", "นี่เป็นแบบฝึกทบทวนตนเอง ไม่ใช่การวินิจฉัยหรือการรักษา"],
+  es: ["Biblioteca", "Ejercicio práctico", "Plantilla de tres líneas · Ejemplo", "Pruébalo esta noche", "Ver la plantilla en blanco", "Copia estas tres líneas en tu cuaderno o aplicación de notas.", "Fuentes y límites", "Revisión de estudios sobre la escritura de diarios", "Haz una pausa de un minuto antes de dormir", "Es un ejercicio de reflexión, no de diagnóstico ni tratamiento."],
+}
+
+export default function JournalingPractice({ locale, title, description, content, references }: {
+  locale: Locale
+  title: string
+  description: string
+  content: TopicContent
+  references: string[]
+}) {
+  const [library, practice, tag, tryTonight, blank, copy, source, paper, unwind, disclaimer] = words[locale] ?? words.en
+  const lines = content.fitnessGuide.split("\n").filter(Boolean)
+  const prompts = lines.filter(l => /^[1-3]\.\s/u.test(l)).map(l => l.replace(/^[1-3]\.\s/u, ""))
+  const sections = lines.reduce<{heading: string; body: string[]}[]>((groups, line) => {
+    if (line.startsWith("## ")) groups.push({ heading: line.slice(3), body: [] })
+    else if (!/^[1-3]\.\s/u.test(line)) groups[groups.length - 1]?.body.push(line)
+    return groups
+  }, []).filter(x => x.body.length)
+  return (
+    <main className="relative z-10 bg-[#f2f7f3] px-5 pb-14 pt-20 text-[#17352a] sm:px-8">
+      <article className="mx-auto max-w-3xl break-words [overflow-wrap:anywhere]">
+        <p className="flex flex-wrap items-center gap-x-3 text-sm text-[#375e4e]"><BookOpen aria-hidden="true" className="size-4" /><Link href={`/${locale}/library`} className="underline underline-offset-4">{library}</Link><span aria-hidden="true">/</span>{practice}</p>
+        <header className="mb-6 mt-4">
+          <h1 className="text-balance text-3xl font-bold leading-tight sm:text-5xl">{title}</h1>
+          <p className="mt-3 text-sm leading-relaxed text-[#375e4e] sm:text-base">{description}</p>
+          <span className="mt-3 inline-block rounded-full bg-[#dceee2] px-3 py-1 text-xs font-semibold text-[#224e3a]">{tag}</span>
+        </header>
+        <section aria-labelledby="tonight" className="rounded-2xl border border-[#bacfc3] bg-white p-4 shadow-sm sm:p-6">
+          <h2 id="tonight" className="font-semibold sm:text-xl">{tryTonight}</h2>
+          <ol className="mt-2 divide-y divide-[#e3ede6]">
+            {prompts.map((prompt, i) => <li key={prompt} className="flex items-start gap-3 py-3 text-sm leading-relaxed"><span aria-hidden="true" className="grid size-7 shrink-0 place-items-center rounded-full bg-[#e6f2e9] text-xs font-bold text-[#224e3a]">0{i+1}</span><span className="pt-0.5">{prompt}</span></li>)}
+          </ol>
+        </section>
+        {sections.map((s) => <section key={s.heading} className="mt-4 rounded-r-xl border-l-4 border-[#67977f] bg-[#e5f0e9] px-4 py-3">
+          <h2 className="font-semibold">{s.heading}</h2>{s.body.map(line => <p key={line} className="mt-1 text-sm leading-relaxed text-[#36584a]">{line}</p>)}
+        </section>)}
+        <details className="mt-5">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-xl bg-[#224d3a] px-4 py-3 text-sm font-semibold text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#224d3a]">
+            {blank}<ArrowDown aria-hidden="true" className="size-4 shrink-0" />
+          </summary>
+          <div className="mt-2 rounded-xl border border-[#bacfc3] bg-white p-4 text-sm leading-relaxed">
+            <p>{copy}</p>
+            <ol className="mt-2 list-decimal space-y-1 pl-5">{prompts.map((prompt, i) => <li key={i}>{prompt.split(/[？?]/u)[0]}：________</li>)}</ol>
+          </div>
+        </details>
+        <p className="mt-4 text-sm text-[#36584a]">{disclaimer}</p>
+        <section className="mt-5 border-t border-[#bacfc3] pt-4 text-sm leading-relaxed text-[#36584a]">
+          <h2 className="mb-2 font-semibold text-[#17352a]">{source}</h2>
+          {content.science.split("\n").filter(Boolean).map(line => <p key={line} className="mb-2">{line}</p>)}
+          {references[0] && <a href={references[0]} className="underline underline-offset-4">{paper} (PubMed)</a>}
+        </section>
+        <div className="mt-4 space-y-2">{content.faqItems.map(item => <details key={item.q} className="rounded-xl border border-[#bacfc3] bg-white p-3 text-sm leading-relaxed"><summary className="cursor-pointer font-semibold">{item.q}</summary><p className="mt-2 text-[#36584a]">{item.a}</p></details>)}</div>
+        <Link href={`/${locale}`} className="mt-6 inline-flex items-center gap-2 font-semibold text-[#224d3a] underline underline-offset-4">{unwind}<ArrowRight aria-hidden="true" className="size-4" /></Link>
+      </article>
+    </main>
+  )
+}
