@@ -22,7 +22,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   }
 
   for (const lang of locales) {
-    for (const page of ["support", "tools"]) {
+    for (const page of ["support", "tools", "library", "guide", "about", "editorial-policy", "science-trust"]) {
       entries.push({ url: `${BASE_URL}/${lang}/${page}` })
     }
   }

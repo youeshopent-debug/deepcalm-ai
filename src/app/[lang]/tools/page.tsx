@@ -5,7 +5,13 @@ import type { Locale } from "@/types"
 export function generateMetadata({ params }: { params: { lang: Locale } }) {
   return {
     title: `${tt(getDict(params.lang), "sleepCalculator.title")} | DeepCalm AI`,
-    alternates: { canonical: `/${params.lang}/tools` },
+    alternates: {
+      canonical: `/${params.lang}/tools`,
+      languages: {
+        ...Object.fromEntries(["zh", "en", "ms", "ja", "ko", "th", "es"].map(lang => [lang, `/${lang}/tools`])),
+        "x-default": "/en/tools",
+      },
+    },
   }
 }
 

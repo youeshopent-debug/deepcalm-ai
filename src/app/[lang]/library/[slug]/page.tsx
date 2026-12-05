@@ -86,6 +86,14 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
   }
 }
 
+function renderGuideLine(line: string) {
+  return line.split(/(\*\*[^*]+\*\*)/).map((part, i) =>
+    part.startsWith("**") && part.endsWith("**")
+      ? <strong key={i}>{part.slice(2, -2)}</strong>
+      : part
+  )
+}
+
 export default async function LibraryDetailPage({ params }: { params: Promise<{ lang: string; slug: string }> }) {
   const { lang, slug } = await params
   const locale = lang as Locale
@@ -108,9 +116,9 @@ export default async function LibraryDetailPage({ params }: { params: Promise<{ 
   const headings = extractHeadings(content)
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="relative z-10 min-h-screen break-words bg-slate-50 [overflow-wrap:anywhere]">
       <section className="py-24 relative">
-        <div className={`absolute inset-0 bg-gradient-to-b ${catColor}`} />
+        <div aria-hidden="true" className={`pointer-events-none absolute inset-0 bg-gradient-to-b ${catColor}`} />
 
         <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <Breadcrumb
@@ -137,7 +145,7 @@ export default async function LibraryDetailPage({ params }: { params: Promise<{ 
           <div className="mt-4 text-center">
             <Link
               href={`/${locale}/sanctuary`}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-dc-accent/10 hover:bg-dc-accent/20 text-dc-accent text-sm font-medium border border-dc-accent/20 hover:border-dc-accent/40 transition-all"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-900 text-sm font-medium border border-dc-accent/20 hover:border-dc-accent/40 transition-all"
             >
               🌙 {locale === "zh" ? "在沉浸模式中阅读" : locale === "ms" ? "Baca dalam Mod Imersif" : locale === "ja" ? "没入モードで読む" : locale === "ko" ? "몰입 모드로 읽기" : locale === "th" ? "อ่านในโหมดดื่มด่ำ" : locale === "es" ? "Leer en modo inmersivo" : "Read in Immersive Mode"}
             </Link>
@@ -176,9 +184,9 @@ export default async function LibraryDetailPage({ params }: { params: Promise<{ 
                 <div id="science" className="scroll-mt-24">
                   <SsrAccordion
                     title={locale === "zh" ? "🔬 科学原理" : locale === "ms" ? "🔬 Sains" : "🔬 The Science"}
-                    className="!bg-white/98 !backdrop-blur-3xl !border-slate-200/30 shadow-[0_35px_60px_-15px_rgba(0,0,0,0.3)]"
+                    className="!bg-white !backdrop-blur-3xl !border-slate-200/30 shadow-[0_35px_60px_-15px_rgba(0,0,0,0.3)]"
                   >
-                    <div className="prose prose-invert max-w-none prose-p:text-slate-800 prose-p:leading-relaxed">
+                    <div className="prose max-w-none prose-p:text-slate-800 prose-p:leading-relaxed">
                       {content.science.split("\n").filter(Boolean).map((p, i) => (
                         <p key={i}>{p}</p>
                       ))}
@@ -190,26 +198,26 @@ export default async function LibraryDetailPage({ params }: { params: Promise<{ 
                 </div>
 
                 {/* Fitness Guide Section */}
-                <div className="p-6 sm:p-8 bg-white/98 backdrop-blur-3xl border border-sky-200/30 rounded-2xl shadow-[0_35px_60px_-15px_rgba(0,0,0,0.3)]">
+                <div className="p-6 sm:p-8 bg-white backdrop-blur-3xl border border-sky-200/30 rounded-2xl shadow-[0_35px_60px_-15px_rgba(0,0,0,0.3)]">
                   <h2 className="text-lg font-bold text-slate-900 mb-4">
                     {locale === "zh" ? "🏋️ 日常健身指南" : locale === "ms" ? "🏋️ Panduan Kecergasan" : "🏋️ Emotional Fitness Guide"}
                   </h2>
-                  <div className="prose prose-invert max-w-none prose-p:text-slate-800 prose-p:leading-relaxed prose-strong:text-slate-900">
+                  <div className="prose max-w-none prose-p:text-slate-800 prose-p:leading-relaxed prose-strong:text-slate-900">
                     {content.fitnessGuide.split("\n").map((line, i) => {
                       if (line.startsWith("## ")) {
                         const text = line.slice(3).trim()
                         const id = text.toLowerCase().replace(/[^a-z0-9\u4e00-\u9fff]+/g, "-").replace(/^-+|-+$/g, "")
                         return <h3 key={i} id={id} className="text-base font-semibold text-slate-900 mt-4 mb-2 scroll-mt-24">{text}</h3>
                       }
-                      if (/^\d+\./.test(line.trim())) return <p key={i} className="text-slate-800 leading-relaxed mb-2">{line}</p>
+                      if (/^\d+\./.test(line.trim())) return <p key={i} className="text-slate-800 leading-relaxed mb-2">{renderGuideLine(line)}</p>
                       if (line.trim() === "") return null
-                      return <p key={i} className="text-slate-800 leading-relaxed">{line}</p>
+                      return <p key={i} className="text-slate-800 leading-relaxed">{renderGuideLine(line)}</p>
                     })}
                   </div>
                 </div>
 
                 {/* FAQ Section */}
-                <div id="faq" className="p-6 sm:p-8 bg-white/98 backdrop-blur-3xl border border-slate-200/30 rounded-2xl shadow-[0_35px_60px_-15px_rgba(0,0,0,0.3)] scroll-mt-24">
+                <div id="faq" className="p-6 sm:p-8 bg-white backdrop-blur-3xl border border-slate-200/30 rounded-2xl shadow-[0_35px_60px_-15px_rgba(0,0,0,0.3)] scroll-mt-24">
                   <h2 className="text-lg font-bold text-slate-900 mb-6">
                     {locale === "zh" ? "❓ 常见问题" : locale === "ms" ? "❓ Soalan Lazim" : "❓ FAQ"}
                   </h2>

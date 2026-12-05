@@ -114,7 +114,7 @@ interface TopicJsonLdProps {
 }
 
 export function TopicJsonLd({ locale, slug, topic, faqItems, datePublished, references }: TopicJsonLdProps) {
-  const pageUrl = `${BASE}/${locale}/topic/${slug}`
+  const pageUrl = `${BASE}/${locale}/library/${slug}`
   const catLabel = SLUG_TO_EN[topic.category] || topic.category
 
   const imageUrl = topic.image || `https://deepcalm-ai.com/og-images/library/${slug}.png`

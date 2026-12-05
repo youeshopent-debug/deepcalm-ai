@@ -43,10 +43,21 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
   }
 }
 
+const intro: Record<Locale, [string, string, string]> = {
+  zh: ["深夜智慧馆", "个睡眠与情绪主题", "查找睡眠习惯、情绪记录和放松练习的入门指南。"],
+  en: ["Library", "topics on sleep and emotional wellbeing", "Find practical guides to sleep habits, journaling, and relaxation."],
+  ms: ["Perpustakaan", "topik tidur dan kesejahteraan emosi", "Temui panduan praktikal tentang tabiat tidur, jurnal dan relaksasi."],
+  ja: ["ライブラリー", "の睡眠と心の健康に関するテーマ", "睡眠習慣、日記、リラクゼーションの実践ガイドを探せます。"],
+  ko: ["자료실", "가지 수면 및 정서 건강 주제", "수면 습관, 감정 일기, 이완 연습에 관한 실용적인 안내를 찾아보세요."],
+  th: ["คลังบทความ", "หัวข้อเรื่องการนอนและสุขภาวะทางอารมณ์", "ค้นหาคำแนะนำเรื่องพฤติกรรมการนอน การเขียนบันทึก และการผ่อนคลาย"],
+  es: ["Biblioteca", "temas sobre sueño y bienestar emocional", "Encuentra guías prácticas sobre hábitos de sueño, escritura y relajación."],
+}
+
 export default async function LibraryPage({ params }: { params: Promise<{ lang: string }> }) {
   const { lang } = await params
   const locale = lang as Locale
   const dict = getDict(locale)
+  const [libraryName, topicLabel, introText] = intro[locale] ?? intro.en
 
   const allTopics = getTopics(locale)
   const topicCount = allTopics.length
@@ -75,7 +86,7 @@ export default async function LibraryPage({ params }: { params: Promise<{ lang: 
           <div className="mb-8 rounded-2xl border border-white/15 bg-[#11251e] px-5 py-6 shadow-lg sm:px-8 sm:py-8">
             <div className="[&_ol]:flex-wrap [&_ol]:text-[#e7f0eb] [&_a:hover]:text-white [&_a:hover]:underline">
               <Breadcrumb
-                items={[{ label: locale === "zh" ? "深夜智慧馆" : "Library", href: `/${locale}/library` }]}
+                items={[{ label: libraryName, href: `/${locale}/library` }]}
                 locale={locale}
               />
             </div>
@@ -83,15 +94,13 @@ export default async function LibraryPage({ params }: { params: Promise<{ lang: 
             <header className="text-center">
               <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#b6e4cc] uppercase tracking-widest mb-3">
                 <BookOpen className="w-3.5 h-3.5" />
-                {locale === "zh" ? "深夜智慧馆" : locale === "ms" ? "Perpustakaan" : locale === "ja" ? "深夜の知恵" : locale === "ko" ? "심야 지혜" : locale === "th" ? "คลังปัญญา" : locale === "es" ? "Biblioteca" : "Midnight Wisdom Library"}
+                {libraryName}
               </span>
               <h1 className="text-3xl sm:text-4xl font-bold text-white mb-4">
-                {locale === "zh" ? `${topicCount} 个科学主题，陪你探索内心世界` : `${topicCount} science-backed topics for inner exploration`}
+                {topicCount}{locale === "ja" ? "" : " "}{topicLabel}
               </h1>
               <p className="text-[#e7f0eb] max-w-2xl mx-auto leading-relaxed">
-                {locale === "zh"
-                  ? "每一篇文章都融合了睡眠科学、认知行为疗法（CBT）与正念研究的真知灼见，帮助你理解自己，找到平静。"
-                  : "Every article blends sleep science, Cognitive Behavioral Therapy (CBT), and mindfulness research to help you understand yourself and find calm."}
+                {introText}
               </p>
             </header>
           </div>

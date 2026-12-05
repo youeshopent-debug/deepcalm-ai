@@ -49,10 +49,10 @@ export default function LangLayout({
         <div className="dark min-h-screen bg-white/90 text-gray-900 has-[>main.short-home]:flex has-[>main.short-home]:min-h-dvh has-[>main.short-home]:flex-col [&:has([data-chat-expanded])_.chat-page-floaters]:hidden">
           <BackgroundLayer />
           <Header />
+          <CookieConsent locale={safeLocale} />
           {children}
           <SitemapFooter />
           <MedicalDisclaimer locale={safeLocale} />
-          <CookieConsent locale={safeLocale} />
           <div className="chat-page-floaters">
             <FloatingCounselor />
             <ThemeSwitcher />

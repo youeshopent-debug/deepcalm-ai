@@ -4,10 +4,21 @@ import AiCounselor from "@/components/AiCounselor"
 import { getDict, tt } from "@/lib/getDict"
 import type { Locale } from "@/types"
 
+const journalLabel: Record<Locale, string> = {
+  zh: "情绪小日记", en: "Mood journal", ms: "Jurnal emosi", ja: "気分日記",
+  ko: "감정 일기", th: "บันทึกอารมณ์", es: "Diario emocional",
+}
+
 export function generateMetadata({ params }: { params: { lang: Locale } }) {
   return {
     title: `${tt(getDict(params.lang), "aiCounselor.title")} | DeepCalm AI`,
-    alternates: { canonical: `/${params.lang}/support` },
+    alternates: {
+      canonical: `/${params.lang}/support`,
+      languages: {
+        ...Object.fromEntries(["zh", "en", "ms", "ja", "ko", "th", "es"].map(lang => [lang, `/${lang}/support`])),
+        "x-default": "/en/support",
+      },
+    },
   }
 }
 
@@ -19,7 +30,7 @@ export default function SupportPage({ params, searchParams }: { params: { lang: 
         <div className="mb-3 flex flex-wrap items-center justify-end gap-2">
           <JournalReminder lang={params.lang} />
           <Link href={`/${params.lang}/journal`} className="rounded-full border border-[#719486] bg-[#132723] px-4 py-2 text-sm font-medium text-[#f4faf6] hover:bg-[#29473d]">
-            {params.lang === "zh" ? "情绪小日记" : "Mood journal"}
+            {journalLabel[params.lang] ?? journalLabel.en}
           </Link>
         </div>
       )}

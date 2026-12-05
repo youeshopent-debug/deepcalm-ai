@@ -78,19 +78,19 @@ export default function ExternalReferences({ references, locale }: ExternalRefer
         {references.map((url, i) => {
           const { label, domain } = formatUrlAsCitation(url, i, locale)
           return (
-            <li key={url} className="text-xs leading-relaxed">
+            <li key={url} className="min-w-0 break-words text-xs leading-relaxed [overflow-wrap:anywhere]">
               <a
                 href={url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-blue-700 hover:text-blue-800 underline underline-offset-2 decoration-blue-400 transition-colors"
+                className="inline text-blue-700 hover:text-blue-800 underline underline-offset-2 decoration-blue-400 transition-colors"
               >
                 {label}
-                <svg className="w-3 h-3 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <svg className="ml-1 inline-block h-3 w-3 align-text-bottom" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
                 </svg>
               </a>
-              <span className="text-slate-500 ml-1">— {domain}</span>
+              <span className="mt-0.5 block text-slate-600">— {domain}</span>
             </li>
           )
         })}
