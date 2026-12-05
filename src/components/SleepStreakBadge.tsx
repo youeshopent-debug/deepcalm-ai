@@ -171,7 +171,7 @@ export default function SleepStreakBadge({ locale }: { locale: Locale }) {
         </div>
 
         {/* 7 个勋章节点 */}
-        <div className="flex items-center justify-between">
+        <div className="grid grid-cols-2 items-start gap-x-2 gap-y-3 min-[360px]:grid-cols-3 sm:grid-cols-4 xl:grid-cols-7">
           {BADGES.map((badge) => {
             const unlocked = currentStreak >= badge.min
             const name = BADGE_NAMES[badge.key][locale] || BADGE_NAMES[badge.key].en
@@ -181,11 +181,11 @@ export default function SleepStreakBadge({ locale }: { locale: Locale }) {
                 ? "bg-nord-accent/20 border-2 border-nord-accent/50 shadow-lg shadow-nord-accent/10 scale-100"
                 : "bg-nord-border/10 border-2 border-nord-border/20 scale-90 opacity-40")
             const labelClass =
-              "text-[10px] sm:text-xs whitespace-nowrap transition-all duration-300 " +
-              (unlocked ? "text-nord-text/70" : "text-nord-text/30")
+              "text-center text-xs leading-tight [overflow-wrap:anywhere] transition-colors duration-300 " +
+              (unlocked ? "text-slate-900 font-medium" : "text-slate-600")
 
             return (
-              <div key={badge.key} className="flex flex-col items-center gap-1.5 group">
+              <div key={badge.key} className="group flex min-w-0 flex-col items-center gap-1.5">
                 <div className={circleClass}>{badge.emoji}</div>
                 <span className={labelClass}>{name}</span>
               </div>

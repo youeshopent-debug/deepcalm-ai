@@ -14,9 +14,51 @@ const moods = [
 const field = "mt-2 w-full rounded-xl border border-[#719486] bg-[#203a32] p-3 text-white"
 const button = "rounded-xl bg-[#bdebd8] px-4 py-2.5 font-semibold text-[#132723] disabled:opacity-50"
 
+const msCopy: Record<string, string> = {
+  "Verify your email again.": "Sahkan semula e-mel anda.",
+  "Too many attempts. Try again later.": "Terlalu banyak percubaan. Cuba lagi sebentar nanti.",
+  "The action could not be completed. Please check and try again.": "Tindakan tidak dapat diselesaikan. Semak dan cuba lagi.",
+  "Code sent. Check your inbox.": "Kod telah dihantar. Semak peti masuk anda.",
+  "Saved": "Disimpan",
+  "Back to chat": "Kembali ke sembang",
+  "Mood journal": "Jurnal emosi",
+  "Take a moment to record how you feel. Entries are kept separate from AI chat and posters.": "Luangkan sedikit masa untuk mencatat perasaan anda. Catatan disimpan berasingan daripada sembang AI dan poster.",
+  "Checking your session…": "Menyemak sesi anda…",
+  "Journal unavailable. Retry": "Jurnal tidak tersedia buat masa ini. Cuba lagi",
+  "Email": "E-mel",
+  "Eight-digit code": "Kod lapan digit",
+  "Send code": "Hantar kod",
+  "Verify and sign in": "Sahkan dan log masuk",
+  "Back to email": "Kembali ke langkah e-mel",
+  "Sign out": "Log keluar",
+  "Edit entry": "Sunting catatan",
+  "New entry": "Catatan baharu",
+  "How do you feel?": "Apakah perasaan anda sekarang?",
+  "Choose a mood": "Pilih perasaan",
+  "What happened? (optional)": "Apa yang berlaku? (pilihan)",
+  "One small thing I can do for myself (optional)": "Satu perkara kecil yang boleh saya lakukan untuk diri sendiri (pilihan)",
+  "Save": "Simpan",
+  "Cancel edit": "Batal suntingan",
+  "My entries": "Catatan saya",
+  "No entries yet.": "Belum ada catatan.",
+  "Delete this entry?": "Padam catatan ini?",
+  "Deleted": "Dipadam",
+  "Confirm delete": "Sahkan pemadaman",
+  "Cancel": "Batal",
+  "Edit": "Sunting",
+  "Delete": "Padam",
+  "Load more": "Muatkan lagi",
+  "Calm": "Tenang",
+  "Happy": "Gembira",
+  "Stressed": "Tertekan",
+  "Anxious": "Cemas",
+  "Low": "Murung",
+}
+
 export default function Journal({ params }: { params: { lang: string } }) {
   const zh = params.lang === "zh"
-  const label = (cn: string, en: string) => zh ? cn : en
+  const ms = params.lang === "ms"
+  const label = (cn: string, en: string) => zh ? cn : ms ? (msCopy[en] ?? en) : en
   const [entries, setEntries] = useState<Entry[]>([])
   const [stage, setStage] = useState<"loading" | "offline" | "email" | "code" | "journal">("loading")
   const [email, setEmail] = useState("")
@@ -151,7 +193,7 @@ export default function Journal({ params }: { params: { lang: string } }) {
             {entries.map(entry => {
               const mood = moods.find(([id]) => id === entry.mood)
               return <li key={entry.id} className="space-y-2 rounded-xl border border-[#719486] p-4">
-                <p className="font-semibold">{mood && label(mood[1], mood[2])} · {new Date(entry.created_at).toLocaleDateString(zh ? "zh" : "en")}</p>
+                <p className="font-semibold">{mood && label(mood[1], mood[2])} · {new Date(entry.created_at).toLocaleDateString(zh ? "zh" : ms ? "ms-MY" : "en")}</p>
                 {entry.note && <p className="whitespace-pre-wrap break-words">{entry.note}</p>}
                 {entry.next_step && <p className="whitespace-pre-wrap break-words text-[#d6e8df]">{entry.next_step}</p>}
                 {deleting === entry.id ? <>
