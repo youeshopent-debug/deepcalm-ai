@@ -2,7 +2,7 @@ import Link from "next/link"
 import type { Locale } from "@/types"
 import DailyBriefing from "./DailyBriefing"
 import InteractiveAreas from "./InteractiveAreas"
-import PublisherContentBlock, { type PublisherTopic } from "./PublisherContentBlock"
+import { sanctuaryCopy } from "@/lib/sanctuary-copy"
 import SsrAccordion from "./SsrAccordion"
 
 export default function SanctuaryPage({
@@ -10,20 +10,12 @@ export default function SanctuaryPage({
   heroTitle,
   heroSubtitle,
   heroCtaText,
-  healingIntro,
-  publisherTitle,
-  publisherIntro,
-  publisherTopics,
   children,
 }: {
   lang: Locale
   heroTitle: string
   heroSubtitle: string
   heroCtaText: string
-  healingIntro: string
-  publisherTitle: string
-  publisherIntro: string
-  publisherTopics: PublisherTopic[]
   children?: React.ReactNode
 }) {
   const copy = {
@@ -35,7 +27,7 @@ export default function SanctuaryPage({
     th: ["ทำความรู้จัก CBT-I และการนอน", "คู่มือนี้อธิบายพฤติกรรมการนอนและการบำบัดความคิดและพฤติกรรมสำหรับอาการนอนไม่หลับ (CBT-I) DeepCalm มีแบบฝึกดูแลตัวเองและเครื่องมือบันทึก ไม่ได้ให้การวินิจฉัยหรือการรักษาเฉพาะบุคคล", "พื้นที่พักใจของคุณ", "อ่านคู่มือการนอน"],
     es: ["Entender la TCC-I y el sueño", "Esta guía explica los hábitos de sueño y qué es la terapia cognitivo-conductual para el insomnio (TCC-I). DeepCalm ofrece ejercicios de autocuidado y herramientas de registro, no diagnósticos ni tratamientos individuales.", "Tu espacio de calma", "Leer la guía de sueño"],
   }
-  const [featuredInsightTitle, featuredInsightBody, sanctuaryTitle, readGuide] = copy[lang] ?? copy.en
+  const [featuredInsightTitle, featuredInsightBody, , readGuide] = copy[lang] ?? copy.en
 
   return (
     <div className="relative min-h-screen">
@@ -49,18 +41,6 @@ export default function SanctuaryPage({
         >
           {children}
         </InteractiveAreas>
-
-        {/* ═══ 入门层：简短疗愈 Intro — SSR visible ═══ */}
-        <section aria-labelledby="sanctuary-intro" className="mx-auto max-w-3xl px-4 pb-5 sm:px-6">
-          <div className="rounded-3xl border border-[#c4d8cd] bg-[#f8fcf9] p-5 shadow-xl sm:p-8">
-            <h2 id="sanctuary-intro" className="text-lg font-semibold text-[#214b3a]">
-              {sanctuaryTitle}
-            </h2>
-            <p className="mt-3 text-base leading-relaxed text-[#263e34] sm:text-lg">
-              {healingIntro}
-            </p>
-          </div>
-        </section>
 
         {/* ── Daily Health Briefing — SSR ready ── */}
         <DailyBriefing lang={lang} />
@@ -82,13 +62,14 @@ export default function SanctuaryPage({
           </SsrAccordion>
         </section>
 
-        {/* ═══ 发布商内容 — SSR 静态可见 ═══ */}
-        <PublisherContentBlock
-          lang={lang}
-          title={publisherTitle}
-          intro={publisherIntro}
-          topics={publisherTopics}
-        />
+        <nav aria-label={sanctuaryCopy[lang][15]} className="mx-auto flex max-w-3xl flex-wrap gap-3 px-4 pb-10 sm:px-6">
+          <Link href={`/${lang}/library/sleep-hygiene`} className="rounded-xl bg-[#214b3a] px-4 py-2 text-white hover:bg-[#16382b]">
+            {sanctuaryCopy[lang][16]}
+          </Link>
+          <Link href={`/${lang}/guide`} className="rounded-xl border border-[#9ab8a8] bg-[#f8fcf9] px-4 py-2 text-[#214b3a]">
+            {sanctuaryCopy[lang][17]}
+          </Link>
+        </nav>
       </main>
     </div>
   )
