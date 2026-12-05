@@ -1,6 +1,8 @@
 import Link from "next/link"
-import { ArrowDown, ArrowRight, BookOpen } from "lucide-react"
+import { ArrowRight, BookOpen } from "lucide-react"
 import type { Locale } from "@/types"
+import CopyJournalTemplate from "./CopyJournalTemplate"
+import { moodJournalTemplate } from "@/content/mood-journal-template"
 import type { TopicContent } from "@/content/topics"
 
 type Words = [string, string, string, string, string, string, string, string, string, string]
@@ -22,6 +24,8 @@ export default function JournalingPractice({ locale, title, description, content
   references: string[]
 }) {
   const [library, practice, tag, tryTonight, blank, copy, source, paper, unwind, disclaimer] = words[locale] ?? words.en
+  const template = moodJournalTemplate[locale]
+  const blankText = template.lines.map((prompt, i) => `${i + 1}. ${prompt} ________`).join("\n")
   const lines = content.fitnessGuide.split("\n").filter(Boolean)
   const prompts = lines.filter(l => /^[1-3]\.\s/u.test(l)).map(l => l.replace(/^[1-3]\.\s/u, ""))
   const sections = lines.reduce<{heading: string; body: string[]}[]>((groups, line) => {
@@ -43,19 +47,20 @@ export default function JournalingPractice({ locale, title, description, content
           <ol className="mt-2 divide-y divide-[#e3ede6]">
             {prompts.map((prompt, i) => <li key={prompt} className="flex items-start gap-3 py-3 text-sm leading-relaxed"><span aria-hidden="true" className="grid size-7 shrink-0 place-items-center rounded-full bg-[#e6f2e9] text-xs font-bold text-[#224e3a]">0{i+1}</span><span className="pt-0.5">{prompt}</span></li>)}
           </ol>
+          <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-[#dce8df] pt-4">
+            <CopyJournalTemplate text={blankText} label={template.copy} done={template.done} failed={template.failed} />
+            <a className="inline-flex min-h-11 items-center rounded-xl border border-[#769b85] px-4 py-2 text-sm font-semibold text-[#224d3a] hover:bg-[#e5f0e9] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2" href={`/${locale}/downloads/mood-journal.txt`} download>{template.download}</a>
+          </div>
+          <details className="mt-3 rounded-xl bg-[#e9f2eb] px-3 py-2 text-sm leading-relaxed">
+            <summary className="cursor-pointer font-semibold">{blank}</summary>
+            <p className="mt-2">{copy}</p>
+            <pre data-mood-template className="mt-2 whitespace-pre-wrap font-sans">{blankText}</pre>
+          </details>
         </section>
         {sections.map((s) => <section key={s.heading} className="mt-4 rounded-r-xl border-l-4 border-[#67977f] bg-[#e5f0e9] px-4 py-3">
           <h2 className="font-semibold">{s.heading}</h2>{s.body.map(line => <p key={line} className="mt-1 text-sm leading-relaxed text-[#36584a]">{line}</p>)}
         </section>)}
-        <details className="mt-5">
-          <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-xl bg-[#224d3a] px-4 py-3 text-sm font-semibold text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#224d3a]">
-            {blank}<ArrowDown aria-hidden="true" className="size-4 shrink-0" />
-          </summary>
-          <div className="mt-2 rounded-xl border border-[#bacfc3] bg-white p-4 text-sm leading-relaxed">
-            <p>{copy}</p>
-            <ol className="mt-2 list-decimal space-y-1 pl-5">{prompts.map((prompt, i) => <li key={i}>{locale === "zh" ? `${prompt.split("？")[0]}：________` : `${prompt.match(/^.*?[？?]/u)?.[0] ?? prompt} ________`}</li>)}</ol>
-          </div>
-        </details>
+        <a href={`/${locale}/downloads/sleep-diary.csv`} download className="mt-5 inline-flex min-h-11 items-center text-sm font-semibold text-[#224d3a] underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">{template.sleep}</a>
         <p className="mt-4 text-sm text-[#36584a]">{disclaimer}</p>
         <section className="mt-5 border-t border-[#bacfc3] pt-4 text-sm leading-relaxed text-[#36584a]">
           <h2 className="mb-2 font-semibold text-[#17352a]">{source}</h2>
