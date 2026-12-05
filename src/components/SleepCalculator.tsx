@@ -4,11 +4,23 @@ import { useState, useMemo } from 'react'
 import { Moon, Clock } from 'lucide-react'
 import { useLanguage } from '@/context/LanguageContext'
 import { calculateBedtimes } from '@/lib/sleep'
+import type { Locale } from '@/types'
 
 const MINUTE_STEPS = [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55]
 
+const wakeFields: Record<Locale, readonly [string, string, string]> = {
+  zh: ['计划几点起床？', '小时', '分钟'],
+  en: ['When do you plan to wake up?', 'Hours', 'Minutes'],
+  ms: ['Pukul berapa anda mahu bangun?', 'Jam', 'Minit'],
+  ja: ['何時に起きる予定ですか？', '時', '分'],
+  ko: ['몇 시에 일어날 예정인가요?', '시', '분'],
+  th: ['คุณตั้งใจจะตื่นกี่โมง?', 'ชั่วโมง', 'นาที'],
+  es: ['¿A qué hora piensas levantarte?', 'Horas', 'Minutos'],
+}
+
 export default function SleepCalculator() {
-  const { tt } = useLanguage()
+  const { tt, locale } = useLanguage()
+  const [wakeLabel, hoursLabel, minutesLabel] = wakeFields[locale]
   const [wakeHour, setWakeHour] = useState(7)
   const [wakeMinIdx, setWakeMinIdx] = useState(0)
 
@@ -21,13 +33,13 @@ export default function SleepCalculator() {
       <div className="mb-4 rounded-xl border border-slate-600/30 bg-[#203b33] p-3 sm:p-4">
         <div className="mb-2 flex items-center gap-2">
           <Clock className="w-5 h-5 text-blue-400" />
-          <span className="text-sm font-medium text-slate-100">{tt('sleepCalculator.wake_label')}</span>
+          <span className="text-sm font-medium text-slate-100">{wakeLabel}</span>
         </div>
 
         <div className="grid max-w-xs grid-cols-2 gap-3">
           <select
             aria-describedby="sleep-estimate-note"
-            aria-label={`${tt('sleepCalculator.wake_label')} · HH`}
+            aria-label={`${wakeLabel} ${hoursLabel}`}
             value={wakeHour}
             onChange={(event) => setWakeHour(Number(event.target.value))}
             className="min-h-12 rounded-xl border border-[#91b1a2] bg-white px-3 text-center text-xl font-semibold text-[#214b3a]"
@@ -38,7 +50,7 @@ export default function SleepCalculator() {
           </select>
           <select
             aria-describedby="sleep-estimate-note"
-            aria-label={`${tt('sleepCalculator.wake_label')} · MM`}
+            aria-label={`${wakeLabel} ${minutesLabel}`}
             value={wakeMinIdx}
             onChange={(event) => setWakeMinIdx(Number(event.target.value))}
             className="min-h-12 rounded-xl border border-[#91b1a2] bg-white px-3 text-center text-xl font-semibold text-[#214b3a]"
