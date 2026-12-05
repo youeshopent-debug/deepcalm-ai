@@ -39,7 +39,7 @@ export default function SanctuaryPage({
 
   return (
     <div className="relative min-h-screen">
-      <main className="relative z-10">
+      <main data-ambient-in-flow className="relative z-10">
         {/* ═══ Interactive layer (Hero + Tools + Counselor + Resonance) ═══ */}
         <InteractiveAreas
           lang={lang}

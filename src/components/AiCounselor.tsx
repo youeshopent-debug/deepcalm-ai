@@ -1,6 +1,7 @@
 "use client"
 
 import { useLanguage } from "@/context/LanguageContext"
+import type { Locale } from "@/types"
 import { renderHealingPoster } from "@/lib/healing-poster"
 import {
   Heart,
@@ -80,6 +81,11 @@ function loadMemory(): MemoryData | null {
 }
 
 /* ── Main Component ── */
+
+const CLOSE_CHAT_LABELS: Record<Locale, string> = {
+  zh: "关闭聊天", en: "Close chat", ms: "Tutup sembang",
+  ja: "チャットを閉じる", ko: "채팅 닫기", th: "ปิดแชต", es: "Cerrar chat",
+}
 
 const LISTEN_LABELS: Record<string, string> = {
   zh: "先听我说",
@@ -203,13 +209,13 @@ export default function AiCounselor({ initialPrompt, onClose, compact = false }:
       <div
         data-chat-expanded={drawerOpen && !compact ? "" : undefined}
         className={`
-          relative z-10 flex flex-col
+          flex flex-col
           w-full
           ${compact
-            ? "h-full min-h-0"
+            ? "relative z-10 h-full min-h-0"
             : drawerOpen
             ? "fixed inset-0 z-50 h-[100dvh] bg-[#132723] [--dc-text:#f4faf6] [--dc-muted:#d6e8df]"
-            : "max-w-5xl mx-auto min-h-[28rem] max-h-[85vh]"
+            : "relative z-10 max-w-5xl mx-auto min-h-[28rem] max-h-[85vh]"
           }
         `}
       >
@@ -229,7 +235,7 @@ export default function AiCounselor({ initialPrompt, onClose, compact = false }:
                   onClose?.()
                 }}
                 type="button"
-                aria-label={locale === "zh" ? "关闭聊天" : "Close chat"}
+                aria-label={CLOSE_CHAT_LABELS[locale] ?? CLOSE_CHAT_LABELS.en}
                 className="p-2 rounded-full hover:bg-dc-accent/10 transition-colors"
               >
                 <X className="w-5 h-5 text-dc-muted" />

@@ -24,7 +24,7 @@ export function generateMetadata({ params }: { params: { lang: Locale } }) {
 
 export default function SupportPage({ params, searchParams }: { params: { lang: Locale }; searchParams: { ai?: string } }) {
   return (
-    <main id="ai-counselor" className="relative z-10 mx-auto max-w-6xl px-4 pb-8 pt-20 sm:px-6">
+    <main id="ai-counselor" data-ambient-in-flow className="relative z-10 mx-auto max-w-6xl px-4 pb-8 pt-20 sm:px-6">
       <h1 className="sr-only">{tt(getDict(params.lang), "aiCounselor.title")}</h1>
       {process.env.JOURNAL_SUPABASE_URL && process.env.JOURNAL_SUPABASE_PUBLIC_KEY && (
         <div className="mb-3 flex flex-wrap items-center justify-end gap-2">

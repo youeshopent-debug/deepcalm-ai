@@ -701,3 +701,34 @@ body {
     inset: auto;
   }
 }
+
+/* Do not put ambient controls above actionable content on phone-sized support and sanctuary pages. */
+@media (max-width: 767px) {
+  :has([data-ambient-in-flow]) > .chat-page-floaters {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
+    max-width: 72rem;
+    margin-inline: auto;
+    padding: 0.75rem 1rem 1rem;
+  }
+
+  :has([data-ambient-in-flow]) > .chat-page-floaters > [data-ambient-audio],
+  :has([data-ambient-in-flow]) > .chat-page-floaters > [data-ambient-theme] {
+    position: relative;
+    inset: auto;
+  }
+
+  :has([data-ambient-in-flow]):has([data-chat-expanded]) > .chat-page-floaters {
+    display: none;
+  }
+}
+
+/* Keep the site's fixed header out of the full-screen chat's close button. */
+:has(> .chat-page-floaters):has([data-chat-expanded]) > header {
+  visibility: hidden;
+}
+
+body:has([data-chat-expanded]) {
+  overflow: hidden;
+}
