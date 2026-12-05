@@ -1,7 +1,6 @@
 "use client"
 
 import Link from "next/link"
-import type { Locale } from "@/types"
 import JournalReminder from "@/components/JournalReminder"
 import { useEffect, useState, type FormEvent } from "react"
 
@@ -15,97 +14,9 @@ const moods = [
 const field = "mt-2 w-full rounded-xl border border-[#719486] bg-[#203a32] p-3 text-white"
 const button = "rounded-xl bg-[#bdebd8] px-4 py-2.5 font-semibold text-[#132723] disabled:opacity-50"
 
-const msCopy: Record<string, string> = {
-  "Verify your email again.": "Sahkan semula e-mel anda.",
-  "Too many attempts. Try again later.": "Terlalu banyak percubaan. Cuba lagi sebentar nanti.",
-  "The action could not be completed. Please check and try again.": "Tindakan tidak dapat diselesaikan. Semak dan cuba lagi.",
-  "Code sent. Check your inbox.": "Kod telah dihantar. Semak peti masuk anda.",
-  "Saved": "Disimpan",
-  "Back to chat": "Kembali ke sembang",
-  "Mood journal": "Jurnal emosi",
-  "Take a moment to record how you feel. Entries are kept separate from AI chat and posters.": "Luangkan sedikit masa untuk mencatat perasaan anda. Catatan disimpan berasingan daripada sembang AI dan poster.",
-  "Checking your session…": "Menyemak sesi anda…",
-  "Journal unavailable. Retry": "Jurnal tidak tersedia buat masa ini. Cuba lagi",
-  "Email": "E-mel",
-  "Eight-digit code": "Kod lapan digit",
-  "Send code": "Hantar kod",
-  "Verify and sign in": "Sahkan dan log masuk",
-  "Back to email": "Kembali ke langkah e-mel",
-  "Sign out": "Log keluar",
-  "Edit entry": "Sunting catatan",
-  "New entry": "Catatan baharu",
-  "How do you feel?": "Apakah perasaan anda sekarang?",
-  "Choose a mood": "Pilih perasaan",
-  "What happened? (optional)": "Apa yang berlaku? (pilihan)",
-  "One small thing I can do for myself (optional)": "Satu perkara kecil yang boleh saya lakukan untuk diri sendiri (pilihan)",
-  "Save": "Simpan",
-  "Cancel edit": "Batal suntingan",
-  "My entries": "Catatan saya",
-  "No entries yet.": "Belum ada catatan.",
-  "Delete this entry?": "Padam catatan ini?",
-  "Deleted": "Dipadam",
-  "Confirm delete": "Sahkan pemadaman",
-  "Cancel": "Batal",
-  "Edit": "Sunting",
-  "Delete": "Padam",
-  "Load more": "Muatkan lagi",
-  "Calm": "Tenang",
-  "Happy": "Gembira",
-  "Stressed": "Tertekan",
-  "Anxious": "Cemas",
-  "Low": "Murung",
-}
-
-const offlineCopy = {
-  "zh": [
-    "云端心情日记暂不可用",
-    "现在不能登录或保存云端日记。你仍可打开三行心情日记模板，复制到自己的笔记里，不用登录。",
-    "打开三行日记模板",
-    "重试连接"
-  ],
-  "en": [
-    "Cloud mood journal unavailable",
-    "Sign-in and cloud saving are not available right now. You can still open the three-line mood journal and copy the template to your own notes without signing in.",
-    "Open the three-line journal template",
-    "Retry connection"
-  ],
-  "ms": [
-    "Jurnal emosi awan tidak tersedia",
-    "Anda belum boleh log masuk atau menyimpan catatan dalam awan. Anda masih boleh membuka jurnal emosi tiga baris dan menyalinnya ke nota sendiri tanpa log masuk.",
-    "Buka templat jurnal tiga baris",
-    "Cuba sambung semula"
-  ],
-  "ja": [
-    "クラウド版の気分日記は利用できません",
-    "現在はログインやクラウドへの保存ができません。ログインせずに三行の気分日記テンプレートを開き、自分のメモに写せます。",
-    "三行の日記テンプレートを開く",
-    "再接続する"
-  ],
-  "ko": [
-    "클라우드 감정 일기를 사용할 수 없어요",
-    "현재 로그인하거나 클라우드에 저장할 수 없습니다. 로그인 없이 세 줄 감정 일기 양식을 열어 개인 메모에 옮겨 적을 수 있어요.",
-    "세 줄 일기 양식 열기",
-    "다시 연결"
-  ],
-  "th": [
-    "ยังใช้บันทึกอารมณ์บนคลาวด์ไม่ได้",
-    "ขณะนี้ยังเข้าสู่ระบบหรือบันทึกบนคลาวด์ไม่ได้ คุณยังเปิดแบบบันทึกอารมณ์สามบรรทัดและคัดลอกไปไว้ในโน้ตส่วนตัวได้โดยไม่ต้องเข้าสู่ระบบ",
-    "เปิดแบบบันทึกสามบรรทัด",
-    "ลองเชื่อมต่ออีกครั้ง"
-  ],
-  "es": [
-    "Diario en la nube no disponible",
-    "Ahora mismo no puedes iniciar sesión ni guardar entradas en la nube. Puedes abrir la plantilla de tres líneas y copiarla a tus notas sin iniciar sesión.",
-    "Abrir la plantilla de tres líneas",
-    "Volver a conectar"
-  ]
-} as const satisfies Record<Locale, readonly [string, string, string, string]>
-
 export default function Journal({ params }: { params: { lang: string } }) {
-  const offline = offlineCopy[params.lang as Locale] ?? offlineCopy.en
   const zh = params.lang === "zh"
-  const ms = params.lang === "ms"
-  const label = (cn: string, en: string) => zh ? cn : ms ? (msCopy[en] ?? en) : en
+  const label = (cn: string, en: string) => zh ? cn : en
   const [entries, setEntries] = useState<Entry[]>([])
   const [stage, setStage] = useState<"loading" | "offline" | "email" | "code" | "journal">("loading")
   const [email, setEmail] = useState("")
@@ -190,23 +101,13 @@ export default function Journal({ params }: { params: { lang: string } }) {
   return (
     <main className="relative z-10 mx-auto max-w-3xl px-4 pb-24 pt-24">
       <section className="space-y-5 rounded-3xl border border-[#719486] bg-[#132723] p-5 text-[#f4faf6] shadow-xl sm:p-8">
-        {stage !== "offline" && <Link href={"/" + params.lang + "/support"} className="text-sm text-[#bdebd8] underline">{label("返回聊天", "Back to chat")}</Link>}
-        <h1 className="text-3xl font-bold">{stage === "offline" ? offline[0] : label("情绪小日记", "Mood journal")}</h1>
-        {stage !== "offline" && <p className="text-[#d6e8df]">{label("用一点时间记下今天的感受。日记不会用于 AI 聊天或海报。", "Take a moment to record how you feel. Entries are kept separate from AI chat and posters.")}</p>}
+        <Link href={"/" + params.lang + "/support"} className="text-sm text-[#bdebd8] underline">{label("返回聊天", "Back to chat")}</Link>
+        <h1 className="text-3xl font-bold">{label("情绪小日记", "Mood journal")}</h1>
+        <p className="text-[#d6e8df]">{label("用一点时间记下今天的感受。日记不会用于 AI 聊天或海报。", "Take a moment to record how you feel. Entries are kept separate from AI chat and posters.")}</p>
         {notice && <p role="status">{notice}</p>}
         {error && <p role="alert" className="text-rose-200">{error}</p>}
         {stage === "loading" && <p role="status">{label("正在检查登录状态…", "Checking your session…")}</p>}
-        {stage === "offline" && (
-          <section data-journal-offline aria-label={offline[0]} className="space-y-3 rounded-2xl border border-[#719486] bg-[#203a32] p-4">
-            <p className="text-sm leading-relaxed text-[#d6e8df]">{offline[1]}</p>
-            <div className="flex flex-wrap items-center gap-3">
-              <Link href={`/${params.lang}/library/journaling`} className={button}>{offline[2]}</Link>
-              <button type="button" className="min-h-11 rounded-xl border border-[#719486] px-3 py-2 text-sm text-[#f4faf6] disabled:opacity-50" disabled={busy} onClick={() => void run(async () => {
-                try { await load() } catch (e) { if (!(e instanceof Error) || e.message !== "login") setStage("offline") }
-              })}>{offline[3]}</button>
-            </div>
-          </section>
-        )}
+        {stage === "offline" && <button className={button} disabled={busy} onClick={() => void run(() => load())}>{label("日记暂不可用，重试", "Journal unavailable. Retry")}</button>}
         {(stage === "email" || stage === "code") && (
           <form onSubmit={login} className="space-y-4">
             <label className="block">{label("邮箱", "Email")}
@@ -250,7 +151,7 @@ export default function Journal({ params }: { params: { lang: string } }) {
             {entries.map(entry => {
               const mood = moods.find(([id]) => id === entry.mood)
               return <li key={entry.id} className="space-y-2 rounded-xl border border-[#719486] p-4">
-                <p className="font-semibold">{mood && label(mood[1], mood[2])} · {new Date(entry.created_at).toLocaleDateString(zh ? "zh" : ms ? "ms-MY" : "en")}</p>
+                <p className="font-semibold">{mood && label(mood[1], mood[2])} · {new Date(entry.created_at).toLocaleDateString(zh ? "zh" : "en")}</p>
                 {entry.note && <p className="whitespace-pre-wrap break-words">{entry.note}</p>}
                 {entry.next_step && <p className="whitespace-pre-wrap break-words text-[#d6e8df]">{entry.next_step}</p>}
                 {deleting === entry.id ? <>

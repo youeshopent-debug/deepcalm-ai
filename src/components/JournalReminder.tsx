@@ -8,8 +8,6 @@ type Settings = { frequency: Frequency; time: string; zone: string; writtenToday
 
 export default function JournalReminder({ lang, settings = false }: { lang: string; settings?: boolean }) {
   const zh = lang === "zh"
-  const ms = lang === "ms"
-  const label = (cn: string, en: string, bm: string) => zh ? cn : ms ? bm : en
   const [zone] = useState(() => Intl.DateTimeFormat().resolvedOptions().timeZone)
   const [preferences, setPreferences] = useState<Settings | null>(null)
   const [frequency, setFrequency] = useState<Frequency>("off")
@@ -59,48 +57,46 @@ export default function JournalReminder({ lang, settings = false }: { lang: stri
       })
       if (!response.ok) throw Error()
       setPreferences(await response.json())
-      setMessage(label("提醒设置已保存。", "Reminder settings saved.", "Tetapan peringatan telah disimpan."))
+      setMessage(zh ? "提醒设置已保存。" : "Reminder settings saved.")
     } catch {
-      setMessage(label("设置未保存，请重试。", "Settings could not be saved. Try again.", "Tetapan tidak dapat disimpan. Cuba lagi."))
+      setMessage(zh ? "设置未保存，请重试。" : "Settings could not be saved. Try again.")
     } finally {
       setSaving(false)
     }
   }
 
   if (!preferences) return null
-  const prompt = label("今天想留一句话给自己吗？", "Would you like to leave yourself a note today?", "Mahu tulis nota ringkas untuk diri sendiri hari ini?")
+  const prompt = zh ? "今天想留一句话给自己吗？" : "Would you like to leave yourself a note today?"
   const link = settings ? "#write-entry" : "/" + lang + "/journal#write-entry"
   return (
     <>
       {!preferences.writtenToday && (
         <Link href={link} className="block rounded-xl border border-[#719486] bg-[#203a32] px-4 py-3 text-sm text-[#f4faf6]">
-          {prompt} <span className="font-semibold underline">{label("写小日记", "Write an entry", "Tulis catatan")}</span>
+          {prompt} <span className="font-semibold underline">{zh ? "写小日记" : "Write an entry"}</span>
         </Link>
       )}
       {settings && (
         <form id="reminders" onSubmit={save} className="space-y-3 rounded-xl border border-[#719486] p-4">
-          <h2 className="font-semibold">{label("邮件提醒", "Email reminders", "Peringatan e-mel")}</h2>
-          <p className="text-sm text-[#d6e8df]">{label(
-            "默认关闭。开启后用登录邮箱接收提醒，写过日记的当天会跳过。邮件不包含日记内容。",
-            "Off by default. Reminders go to your sign-in address and skip days you have already written. Your entries stay out of the email.",
-            "Dimatikan secara lalai. Peringatan dihantar ke alamat e-mel log masuk dan dilangkau jika anda sudah menulis pada hari itu. E-mel tidak mengandungi catatan jurnal. Peringatan dihantar dalam bahasa Inggeris."
-          )}</p>
+          <h2 className="font-semibold">{zh ? "邮件提醒" : "Email reminders"}</h2>
+          <p className="text-sm text-[#d6e8df]">{zh
+            ? "默认关闭。开启后用登录邮箱接收提醒，写过日记的当天会跳过。邮件不包含日记内容。"
+            : "Off by default. Reminders go to your sign-in address and skip days you have already written. Your entries stay out of the email."}</p>
           <div className="flex flex-wrap items-end gap-3">
             <label className="grid gap-1 text-sm">
-              {label("频率", "Frequency", "Kekerapan")}
+              {zh ? "频率" : "Frequency"}
               <select className="rounded-lg border border-[#719486] bg-[#203a32] p-2" value={frequency} disabled={saving} onChange={e => setFrequency(e.target.value as Frequency)}>
-                <option value="off">{label("关闭", "Off", "Mati")}</option>
-                <option value="daily">{label("每天", "Daily", "Setiap hari")}</option>
-                <option value="weekdays">{label("工作日", "Weekdays", "Hari bekerja")}</option>
+                <option value="off">{zh ? "关闭" : "Off"}</option>
+                <option value="daily">{zh ? "每天" : "Daily"}</option>
+                <option value="weekdays">{zh ? "工作日" : "Weekdays"}</option>
               </select>
             </label>
             {frequency !== "off" && (
               <label className="grid gap-1 text-sm">
-                {label("时间", "Time", "Masa")} ({zone})
+                {zh ? "时间" : "Time"} ({zone})
                 <input type="time" className="rounded-lg border border-[#719486] bg-[#203a32] p-2" value={time} required disabled={saving} onChange={e => setTime(e.target.value)} />
               </label>
             )}
-            <button className="rounded-lg bg-[#bdebd8] px-3 py-2 text-sm font-semibold text-[#132723] disabled:opacity-50" disabled={saving}>{label("保存提醒设置", "Save reminder settings", "Simpan tetapan peringatan")}</button>
+            <button className="rounded-lg bg-[#bdebd8] px-3 py-2 text-sm font-semibold text-[#132723] disabled:opacity-50" disabled={saving}>{zh ? "保存提醒设置" : "Save reminder settings"}</button>
           </div>
           {message && <p role="status" className="text-sm">{message}</p>}
         </form>

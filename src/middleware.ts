@@ -26,17 +26,6 @@ export function middleware(request: NextRequest) {
 
   if (LOCALE_PATTERN.test(pathname)) {
     const matchedLocale = pathname.match(LOCALE_PATTERN)?.[1] || DEFAULT_LOCALE
-    // Unconfigured previews hand the cloud journal off to the live site.
-    // No production database credentials or journal session cross into preview.
-    if (
-      process.env.VERCEL_ENV === "preview" &&
-      request.nextUrl.hostname !== "deepcalm-ai.com" &&
-      /^\/(zh|en|ms|ja|ko|th|es)\/journal\/?$/.test(pathname) &&
-      !(process.env.JOURNAL_SUPABASE_URL && process.env.JOURNAL_SUPABASE_PUBLIC_KEY)
-    ) {
-      return NextResponse.redirect(new URL(`/${matchedLocale}/journal`, "https://deepcalm-ai.com"), 307)
-    }
-
     const ua = request.headers.get("User-Agent") || ""
     const isCrawler = /Googlebot|bingbot|BingPreview|Slurp|DuckDuckBot|Baiduspider|YandexBot|facebot|facebookexternalhit|ia_archiver/i.test(ua)
     if (isCrawler) {
