@@ -6,6 +6,7 @@ import { notFound } from "next/navigation"
 import Breadcrumb from "@/components/Breadcrumb"
 import LibraryCard from "@/components/LibraryCard"
 import JournalingPractice from "@/components/JournalingPractice"
+import { journalPageCopy } from "@/content/journaling-localized"
 import AiEntrance from "@/components/AiEntrance"
 import ExternalReferences from "@/components/ExternalReferences"
 import SsrAccordion from "@/components/SsrAccordion"
@@ -17,9 +18,6 @@ import { TopicJsonLd, BreadcrumbJsonLd } from "@/components/JsonLd"
 import { extractHeadings } from "@/lib/extractHeadings"
 import Link from "next/link"
 import { BookOpen } from "lucide-react"
-
-const ZH_JOURNAL_TITLE = "睡前心情日记怎么写？三行模板和填写示例"
-const ZH_JOURNAL_DESCRIPTION = "睡前不知道写什么？用三行记下今天发生的事、当下的感受和明天的一小步。附填写示例和可复制的空白模板。"
 
 const categoryIcon: Record<string, string> = {
   sleep: "🌙", anxiety: "🫀", grief_loss: "💧", loneliness: "🌊",
@@ -72,9 +70,9 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
   if (!topic) return {}
   const catName = CATEGORY_NAMES[topic.category]?.[locale] || topic.category
   const suffix = locale === "zh" ? "心理健康指南" : locale === "ms" ? "Panduan Kesihatan Mental" : locale === "ja" ? "メンタルヘルスガイド" : locale === "ko" ? "정신 건강 가이드" : locale === "th" ? "คู่มือสุขภาพจิต" : locale === "es" ? "Guía de Salud Mental" : "Mental Health Guide"
-  const isChineseJournal = slug === "journaling" && locale === "zh"
-  const description = isChineseJournal ? ZH_JOURNAL_DESCRIPTION : topic.description
-  const seoTitle = isChineseJournal ? `${ZH_JOURNAL_TITLE} | DeepCalm AI` : slug === "journaling" ? `${topic.title} | DeepCalm AI` : `${topic.title} | ${catName} ${suffix} - DeepCalm AI`
+  const journalCopy = slug === "journaling" ? journalPageCopy[locale] : undefined
+  const description = journalCopy?.[1] ?? topic.description
+  const seoTitle = journalCopy ? `${journalCopy[0]} | DeepCalm AI` : `${topic.title} | ${catName} ${suffix} - DeepCalm AI`
   return {
     title: seoTitle,
     description,
@@ -111,7 +109,8 @@ export default async function LibraryDetailPage({ params }: { params: Promise<{ 
   const dictZh = getDict("zh")
   const content = getTopicContent(slug, locale)
   if (slug === "journaling") {
-    return <JournalingPractice locale={locale} title={locale === "zh" ? ZH_JOURNAL_TITLE : topic.title} description={locale === "zh" ? ZH_JOURNAL_DESCRIPTION : topic.description} content={content} references={topic.references ?? []} />
+    const [title, description] = journalPageCopy[locale]
+    return <JournalingPractice locale={locale} title={title} description={description} content={content} references={topic.references ?? []} />
   }
 
   const catColor = categoryColors[topic.category] || "from-sky-500/10 to-sky-500/5"

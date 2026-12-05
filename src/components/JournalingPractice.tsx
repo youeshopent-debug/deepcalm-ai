@@ -7,7 +7,7 @@ type Words = [string, string, string, string, string, string, string, string, st
 const words: Record<Locale, Words> = {
   zh: ["资料库", "实用练习", "三行模板 · 附填写示例", "今晚可以这样写", "查看空白模板", "把下面三行复制到自己的纸本或笔记里。", "来源与边界", "日记写作研究综述", "睡前先放松一分钟", "这是自我记录练习，不是诊断或治疗。"],
   en: ["Library", "Practical exercise", "Three-line template · Worked example", "Try this tonight", "View the blank template", "Copy these lines to your own notebook or notes app.", "Sources and limits", "Review of journaling research", "Try a one-minute wind-down", "This is a reflection exercise, not diagnosis or treatment."],
-  ms: ["Perpustakaan", "Latihan praktikal", "Templat tiga baris · Contoh", "Cuba malam ini", "Lihat templat kosong", "Salin baris ini ke buku nota atau aplikasi nota anda.", "Sumber dan batasan", "Ulasan penyelidikan tentang jurnal", "Cuba relaks selama satu minit", "Ini latihan refleksi, bukan diagnosis atau rawatan."],
+  ms: ["Perpustakaan", "Latihan praktikal", "Templat tiga baris · Contoh", "Cuba malam ini", "Lihat templat kosong", "Salin baris ini ke buku nota atau aplikasi nota anda.", "Sumber dan batasan", "Ulasan penyelidikan tentang jurnal", "Cuba berehat seminit sebelum tidur", "Ini latihan refleksi, bukan diagnosis atau rawatan."],
   ja: ["ライブラリー", "実践ガイド", "三行テンプレート・記入例", "今夜の書き方", "空欄のテンプレートを見る", "この三行を手帳やメモアプリに写してください。", "出典と注意点", "日記に関する研究レビュー", "眠る前の1分リラックス", "振り返りのための練習であり、診断や治療ではありません。"],
   ko: ["자료실", "실천 연습", "세 줄 양식 · 작성 예시", "오늘 밤 이렇게 적어 보세요", "빈 양식 보기", "아래 세 줄을 공책이나 메모 앱에 옮겨 적어 보세요.", "출처와 한계", "일기 쓰기 연구 검토", "잠들기 전 1분 휴식", "자기 성찰을 위한 연습이며 진단이나 치료가 아닙니다."],
   th: ["คลังบทความ", "แบบฝึกปฏิบัติ", "แบบสามบรรทัด · พร้อมตัวอย่าง", "ลองเขียนแบบนี้คืนนี้", "ดูแบบฟอร์มเปล่า", "คัดลอกสามบรรทัดนี้ลงสมุดหรือแอปจดบันทึกของคุณ", "แหล่งอ้างอิงและข้อจำกัด", "บททบทวนงานวิจัยเรื่องการเขียนบันทึก", "ลองผ่อนคลายก่อนนอน 1 นาที", "นี่เป็นแบบฝึกทบทวนตนเอง ไม่ใช่การวินิจฉัยหรือการรักษา"],
@@ -53,7 +53,7 @@ export default function JournalingPractice({ locale, title, description, content
           </summary>
           <div className="mt-2 rounded-xl border border-[#bacfc3] bg-white p-4 text-sm leading-relaxed">
             <p>{copy}</p>
-            <ol className="mt-2 list-decimal space-y-1 pl-5">{prompts.map((prompt, i) => <li key={i}>{prompt.split(/[？?]/u)[0]}：________</li>)}</ol>
+            <ol className="mt-2 list-decimal space-y-1 pl-5">{prompts.map((prompt, i) => <li key={i}>{locale === "zh" ? `${prompt.split("？")[0]}：________` : `${prompt.match(/^.*?[？?]/u)?.[0] ?? prompt} ________`}</li>)}</ol>
           </div>
         </details>
         <p className="mt-4 text-sm text-[#36584a]">{disclaimer}</p>
