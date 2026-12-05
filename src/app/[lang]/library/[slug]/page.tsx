@@ -6,6 +6,7 @@ import { notFound } from "next/navigation"
 import Breadcrumb from "@/components/Breadcrumb"
 import LibraryCard from "@/components/LibraryCard"
 import JournalingPractice from "@/components/JournalingPractice"
+import { sleepHygieneGuide } from "@/content/sleep-hygiene-localized"
 import { journalPageCopy } from "@/content/journaling-localized"
 import AiEntrance from "@/components/AiEntrance"
 import ExternalReferences from "@/components/ExternalReferences"
@@ -70,7 +71,7 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
   if (!topic) return {}
   const catName = CATEGORY_NAMES[topic.category]?.[locale] || topic.category
   const suffix = locale === "zh" ? "心理健康指南" : locale === "ms" ? "Panduan Kesihatan Mental" : locale === "ja" ? "メンタルヘルスガイド" : locale === "ko" ? "정신 건강 가이드" : locale === "th" ? "คู่มือสุขภาพจิต" : locale === "es" ? "Guía de Salud Mental" : "Mental Health Guide"
-  const journalCopy = slug === "journaling" ? journalPageCopy[locale] : undefined
+  const journalCopy = slug === "journaling" ? journalPageCopy[locale] : slug === "sleep-hygiene" ? sleepHygieneGuide[locale] : undefined
   const description = journalCopy?.[1] ?? topic.description
   const seoTitle = journalCopy ? `${journalCopy[0]} | DeepCalm AI` : `${topic.title} | ${catName} ${suffix} - DeepCalm AI`
   return {
@@ -103,6 +104,33 @@ export default async function LibraryDetailPage({ params }: { params: Promise<{ 
   const locale = lang as Locale
   const topic = getTopicBySlug(slug, locale)
   if (!topic) notFound()
+
+  if (slug === "sleep-hygiene") {
+    const [title, summary, stepsTitle, step1, step2, step3, exampleTitle, example, sourceLabel, windDown, tools] = sleepHygieneGuide[locale]
+    return (
+      <main data-ambient-in-flow className="relative z-10 mx-auto max-w-3xl px-4 pb-12 pt-24 sm:px-6">
+        <article className="rounded-3xl border border-[#d4ded5] bg-[#faf9f3] p-5 text-[#1e332a] sm:p-10">
+          <h1 className="break-words text-3xl font-bold leading-tight sm:text-4xl">{title}</h1>
+          <p className="mt-4 text-lg leading-relaxed">{summary}</p>
+          <h2 className="mt-8 text-xl font-bold">{stepsTitle}</h2>
+          <ol className="mt-3 list-decimal space-y-3 pl-6 leading-relaxed">
+            {[step1, step2, step3].map(step => <li key={step}>{step}</li>)}
+          </ol>
+          <section className="mt-8 rounded-2xl bg-[#e5eee5] p-5">
+            <h2 className="text-lg font-bold">{exampleTitle}</h2>
+            <p className="mt-2 leading-relaxed">{example}</p>
+          </section>
+          <div className="mt-6 flex flex-col gap-4">
+            <Link className="font-semibold text-[#215640] underline underline-offset-4" href={`/${locale}/wind-down`}>{windDown}</Link>
+            <Link className="font-semibold text-[#215640] underline underline-offset-4" href={`/${locale}/tools`}>{tools}</Link>
+          </div>
+          <p className="mt-7 border-t border-[#d4ded5] pt-4 text-sm">
+            <a className="text-[#215640] underline underline-offset-4" href="https://www.nhlbi.nih.gov/health/insomnia/treatment">{sourceLabel}</a>
+          </p>
+        </article>
+      </main>
+    )
+  }
 
   const dict = getDict(locale)
   const dictEn = getDict("en")
