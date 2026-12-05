@@ -175,7 +175,7 @@ export default function ToolsPage({ params, searchParams }: { params: { lang: Lo
             </li>
           })}
         </ul>
-        {process.env.VERCEL_ENV === "preview" && <p data-preview-cloud-note className="mt-4 text-sm text-[#375e4e]"><a href={`/${locale}/journal`} className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">{cloudLiveLink}</a></p>}
+        <p data-cloud-journal-link className="mt-4 text-sm text-[#375e4e]"><a href={process.env.VERCEL_ENV === "preview" ? `https://deepcalm-ai.com/${locale}/journal` : `/${locale}/journal`} className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">{cloudLiveLink}</a></p>
       </section>
     </main>
   )
