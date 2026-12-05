@@ -5,7 +5,9 @@ import { useLanguage } from "@/context/LanguageContext"
 import { Moon, Sun, Send, Sparkles, Download, X } from "lucide-react"
 import { toPng } from "html-to-image"
 import { QRCodeSVG } from "qrcode.react"
+import { checkinCopy } from "@/lib/checkin-copy"
 
+const LOCAL_ONLY = process.env.NEXT_PUBLIC_CHECKIN_LOCAL_ONLY === "1"
 const STORAGE_KEY = "deepcalm_checkins"
 const MOODS = ["calm", "anxious", "tired", "happy", "sad", "energetic"] as const
 const SLEEP_LEVELS = ["great", "okay", "poor"] as const
@@ -18,6 +20,8 @@ const RECOMMENDED_PRODUCTS = [
 
 export default function DailyCheckin() {
   const { tt, locale } = useLanguage()
+  const [intro, saved, reflection, storageError, subscriptionUnavailable, remove] = checkinCopy[locale]
+  const [storageFailed, setStorageFailed] = useState(false)
   const [sleep, setSleep] = useState<string>("")
   const [mood, setMood] = useState<string>("")
   const [checkedIn, setCheckedIn] = useState(false)
@@ -32,23 +36,19 @@ export default function DailyCheckin() {
   const posterRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    const data = localStorage.getItem(STORAGE_KEY)
-    if (data) {
-      try {
-        const parsed = JSON.parse(data)
-        const today = new Date().toDateString()
-        if (parsed.date === today) {
-          setCheckedIn(true)
-          setSleep(parsed.sleep || "")
-          setMood(parsed.mood || "")
-          if (parsed.lang === locale) {
-            setComment(parsed.comment || "")
-          }
-        }
-      } catch { /* ignore */ }
-    }
-    const sub = localStorage.getItem("deepcalm_email")
-    if (sub) setEmailSubscribed(true)
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY)
+      const entry = raw ? JSON.parse(raw) : null
+      if (entry?.date === new Date().toDateString() &&
+          SLEEP_LEVELS.some((level) => level === entry.sleep) &&
+          MOODS.some((value) => value === entry.mood)) {
+        setCheckedIn(true)
+        setSleep(entry.sleep)
+        setMood(entry.mood)
+        setComment(LOCAL_ONLY ? "" : (entry.lang === locale ? entry.comment || "" : ""))
+      }
+      if (!LOCAL_ONLY && localStorage.getItem("deepcalm_email")) setEmailSubscribed(true)
+    } catch { /* Malformed or unavailable storage does not break the form. */ }
   }, [locale])
 
   const getMoodEmoji = (m: string) => {
@@ -68,12 +68,18 @@ export default function DailyCheckin() {
   }
 
   const handleCheckin = async () => {
-    if (!sleep || !mood) return
-    setCheckedIn(true)
-    setCommentLoading(true)
-
+    if (!sleep || !mood || checkedIn) return
+    setStorageFailed(false)
     const data = { date: new Date().toDateString(), sleep, mood, comment: "", lang: locale }
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(data))
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data))
+    } catch {
+      setStorageFailed(true)
+      return
+    }
+    setCheckedIn(true)
+    if (LOCAL_ONLY) return
+    setCommentLoading(true)
 
     try {
       const res = await fetch("/api/checkin-comment", {
@@ -81,8 +87,10 @@ export default function DailyCheckin() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ sleep, mood, lang: locale }),
       })
+      if (!res.ok) throw new Error("Check-in commentary unavailable")
       const json = await res.json()
-      data.comment = json.comment ?? ""
+      if (typeof json.comment !== "string" || !json.comment.trim()) throw new Error("Missing commentary")
+      data.comment = json.comment
       localStorage.setItem(STORAGE_KEY, JSON.stringify(data))
       setComment(data.comment)
     } catch {
@@ -99,8 +107,22 @@ export default function DailyCheckin() {
     }
   }
 
+  const removeCheckin = () => {
+    try {
+      localStorage.removeItem(STORAGE_KEY)
+      setSleep("")
+      setMood("")
+      setComment("")
+      setCheckedIn(false)
+      setStorageFailed(false)
+    } catch {
+      setStorageFailed(true)
+    }
+  }
+
   const handleEmailSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    if (LOCAL_ONLY) return
     const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
     if (!re.test(email)) {
       setEmailError(true)
@@ -150,14 +172,14 @@ export default function DailyCheckin() {
 
   if (checkedIn) {
     return (
-      <section id="daily-checkin" className="py-24">
+      <section id="daily-checkin" className="py-8">
         <div className="max-w-lg mx-auto px-4 sm:px-6 lg:px-8">
           <div className="bg-slate-50 rounded-2xl shadow-2xl border border-slate-200/80">
             <div className="p-6 sm:p-8">
               <div className="flex items-center gap-3 mb-5">
                 <Sparkles className="w-5 h-5 text-blue-600" />
                 <span className="text-sm font-semibold text-blue-600 uppercase tracking-widest">
-                  {tt("dailyCheckin.checkinDone")}
+                  {LOCAL_ONLY ? saved : tt("dailyCheckin.checkinDone")}
                 </span>
               </div>
 
@@ -170,7 +192,13 @@ export default function DailyCheckin() {
                 <span className="text-sm font-semibold text-slate-800">{getMoodLabel(mood)}</span>
               </div>
 
-              {commentLoading ? (
+              {LOCAL_ONLY ? (
+                <div className="rounded-xl border border-[#c9d9d0] bg-[#edf5ef] p-4 text-sm text-[#263e34]">
+                  <p role="status">{reflection}</p>
+                  <button type="button" onClick={removeCheckin} className="mt-2 min-h-11 font-semibold text-[#214b3a] underline">{remove}</button>
+                  {storageFailed && <p role="alert" className="text-red-800">{storageError}</p>}
+                </div>
+              ) : commentLoading ? (
                 <div className="p-4 bg-slate-50 rounded-xl animate-pulse">
                   <div className="h-4 bg-slate-200 rounded w-3/4 mb-2" />
                   <div className="h-4 bg-slate-200 rounded w-1/2" />
@@ -181,7 +209,9 @@ export default function DailyCheckin() {
                 </div>
               ) : null}
 
-              {!emailSubscribed ? (
+              {LOCAL_ONLY ? (
+                <p className="mt-4 text-sm text-slate-700">{subscriptionUnavailable}</p>
+              ) : !emailSubscribed ? (
                 <form onSubmit={handleEmailSubmit} className="mt-6 space-y-2">
                   <p className="text-xs text-slate-600">{tt("dailyCheckin.emailPlaceholder")}</p>
                   <div className="flex gap-2">
@@ -258,7 +288,7 @@ export default function DailyCheckin() {
                   >
                     🎨 {tt("common.healPoster")}
                   </button>
-                  {!emailSubscribed && (
+                  {!LOCAL_ONLY && !emailSubscribed && (
                     <p className="text-xs text-slate-500 leading-relaxed">
                       {tt("healingReport.subscribeCta")}
                     </p>
@@ -360,7 +390,7 @@ export default function DailyCheckin() {
               <h2 className="text-xl sm:text-2xl font-bold text-[#172a24] mb-2">
                 {tt("dailyCheckin.title")}
               </h2>
-              <p className="text-sm font-medium text-[#354c42]">{tt("dailyCheckin.subtitle")}</p>
+              <p className="text-sm font-medium text-[#354c42]">{LOCAL_ONLY ? intro : tt("dailyCheckin.subtitle")}</p>
             </div>
 
             <div className="mb-8">
@@ -404,7 +434,9 @@ export default function DailyCheckin() {
               </div>
             </div>
 
+            {storageFailed && <p role="alert" className="mb-3 text-sm text-red-800">{storageError}</p>}
             <button
+              type="button"
               onClick={handleCheckin}
               disabled={!sleep || !mood}
               className="w-full px-6 py-3 bg-[#214b3a] hover:bg-[#285a46] text-white text-sm font-bold rounded-xl transition-all duration-300 disabled:bg-[#e5ece7] disabled:text-[#53685d] disabled:shadow-none disabled:cursor-not-allowed shadow-lg"

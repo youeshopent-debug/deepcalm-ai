@@ -2,6 +2,8 @@
 const nextConfig = {
   env: {
     // /api/meditation-script is currently a Cloudflare Pages function, not a Vercel route.
+    // Check-in commentary and sign-up also live only in Cloudflare Pages Functions.
+    NEXT_PUBLIC_CHECKIN_LOCAL_ONLY: process.env.VERCEL === "1" ? "1" : "0",
     NEXT_PUBLIC_MEDITATION_LOCAL_ONLY: process.env.VERCEL === "1" ? "1" : "0",
   },
   images: { unoptimized: true },
