@@ -1,100 +1,86 @@
 import type { Locale } from "@/types"
 
-/**
- * SSR 每日健康简报组件
- * 7 语言 × 7 天 = 49 条微行动健康提示
- * 服务端按星期几轮换渲染，零客户端开销
- */
+type WeeklyPractice = readonly [title: string, intro: string, open: string, steps: readonly [string,string,string,string,string,string,string]]
 
-const BRIEFINGS: Record<Locale, string[]> = {
-  zh: [
-    "🌅 周一·重置：今晚比平时早睡 20 分钟，关闭所有屏幕，让大脑从上周的疲惫中真正恢复。",
-    "🌿 周二·连接：今天给自己 5 分钟静坐，不思考任何事，只是感受呼吸在鼻腔进出的温度。",
-    "💧 周三·释放：写下一件让你焦虑的事，然后划掉它——告诉自己：不是所有事都需要今天解决。",
-    "🌙 周四·修复：睡前做一次身体扫描：从脚趾到头顶，逐一放松每个部位，释放累积的肌肉紧张。",
-    "✨ 周五·感恩：写下三件今天让你感到温暖的小事——一杯好咖啡、一句问候、一段安静的音乐。",
-    "🌀 周六·边界：今天练习说一次「不」。保护自己的时间和能量不是自私，而是必要的自我照顾。",
-    "🌟 周日·蓄能：为下周设定一个最小的「锚点习惯」——比如每天起床后喝一杯温水，并深呼吸三次。",
-  ],
-  en: [
-    "🌅 Monday · Reset: Go to bed 20 minutes earlier tonight. No screens. Let your brain truly recover from last week.🔄",
-    "🌿 Tuesday · Connect: Sit in silence for 5 minutes today. Don't think — just feel the air entering and leaving your nose.🌬️",
-    "💧 Wednesday · Release: Write down one thing worrying you, then cross it out. Not everything needs solving today.✍️",
-    "🌙 Thursday · Repair: Before sleep, do a body scan — toes to crown. Release every pocket of tension you've been holding.🧘",
-    "✨ Friday · Gratitude: List three small things that brought you warmth today — a good coffee, a kind word, a quiet song.☕",
-    "🌀 Saturday · Boundary: Practice saying 'no' once today. Protecting your time isn't selfish — it's necessary self-care.🛡️",
-    "🌟 Sunday · Charge: Set one tiny 'anchor habit' for next week — like drinking warm water and taking three deep breaths every morning.⛓️",
-  ],
-  ms: [
-    "🌅 Isnin · Set Semula: Tidur 20 minit lebih awal malam ini. Tanpa skrin. Biarkan otak benar-benar pulih.🔄",
-    "🌿 Selasa · Hubung: Duduk diam 5 minit hari ini. Jangan berfikir — hanya rasa udara masuk dan keluar hidung.🌬️",
-    "💧 Rabu · Lepaskan: Tulis satu perkara yang merisaukan anda, kemudian potong. Bukan semua perlu diselesaikan hari ini.✍️",
-    "🌙 Khamis · Baik Pulih: Sebelum tidur, imbasan badan — jari kaki ke kepala. Lepaskan setiap ketegangan.🧘",
-    "✨ Jumaat · Syukur: Senaraikan tiga perkara kecil yang hangatkan hari anda — kopi, kata-kata baik, lagu tenang.☕",
-    "🌀 Sabtu · Sempadan: Amalkan kata 'tidak' sekali hari ini. Melindungi masa anda bukan mementingkan diri.🛡️",
-    "🌟 Ahad · Cas Semula: Tetapkan satu 'tabiat sauh' untuk minggu depan — air suam dan tiga nafas dalam setiap pagi.⛓️",
-  ],
-  ja: [
-    "🌅 月曜·リセット：今夜はいつもより20分早く就寝。画面オフ。脳を先週の疲れから本当に回復させましょう。🔄",
-    "🌿 火曜·つながり：今日は5分間静坐する。何も考えず、鼻から空気が出入りする感覚だけに集中。🌬️",
-    "💧 水曜·解放：気がかりなことを一つ書き出し、線で消す——すべてを今日解決する必要はない。✍️",
-    "🌙 木曜·修復：就寝前にボディスキャン——つま先から頭頂まで、溜め込んだ緊張を一つずつ解放。🧘",
-    "✨ 金曜·感謝：今日あなたを温かくした3つの小さなことを挙げる——良いコーヒー、優しい言葉、静かな音楽。☕",
-    "🌀 土曜·境界：今日一度だけ「ノー」と言う練習。自分の時間を守ることはわがままではなく、必要なセルフケア。🛡️",
-    "🌟 日曜·充電：来週のための最小の「アンカー習慣」を一つ決める——朝起きたら温水を飲み、3回深呼吸する。⛓️",
-  ],
-  ko: [
-    "🌅 월요일·리셋: 오늘 밤 평소보다 20분 일찍 취침. 화면 꺼짐. 뇌가 지난주의 피로에서 진정으로 회복하게 하세요.🔄",
-    "🌿 화요일·연결: 오늘 5분간 조용히 앉아 있기. 생각하지 말고 — 코로 공기가 들고 나는 느낌만 느끼기.🌬️",
-    "💧 수요일·해방: 걱정되는一件事를 쓰고, 줄을 그어 지우기 — 모든 것을 오늘 해결할 필요는 없어요.✍️",
-    "🌙 목요일·회복: 자기 전에 바디 스캔 — 발가락에서 정수리까지, 쌓인 긴장을 하나씩 풀어주기.🧘",
-    "✨ 금요일·감사: 오늘 나를 따뜻하게 한 세 가지 작은 일 적기 — 좋은 커피, 다정한 말, 조용한 음악.☕",
-    "🌀 토요일·경계: 오늘 한 번 '아니오'라고 말하기 연습. 내 시간을 보호하는 것은 이기심이 아니라 필요한 자기 돌봄.🛡️",
-    "🌟 일요일·충전: 다음 주를 위한 가장 작은 '앵커 습관' 하나 설정 — 매일 아침 따뜻한 물 마시고 세 번 심호흡.⛓️",
-  ],
-  th: [
-    "🌅 จันทร์·รีเซ็ต: เข้านอนเร็วขึ้น 20 นาทีคืนนี้ ปิดหน้าจอทั้งหมด ปล่อยให้สมองฟื้นตัวจากสัปดาห์ที่แล้วจริงๆ🔄",
-    "🌿 อังคาร·เชื่อมต่อ: นั่งเงียบๆ 5 นาทีวันนี้ ไม่ต้องคิด — แค่รู้สึกถึงลมหายใจเข้า-ออกทางจมูก🌬️",
-    "💧 พุธ·ปลดปล่อย: เขียนสิ่งหนึ่งที่กังวลใจ แล้วขีดฆ่ามัน — ไม่ใช่ทุกอย่างต้องแก้ไขวันนี้✍️",
-    "🌙 พฤหัส·ซ่อมแซม: ก่อนนอน สแกนร่างกาย — จากปลายเท้าถึงศีรษะ ปลดปล่อยความตึงเครียดที่สะสมไว้ทีละส่วน🧘",
-    "✨ ศุกร์·ขอบคุณ: เขียนสามสิ่งเล็กๆ ที่ทำให้วันนี้ของคุณอบอุ่น — กาแฟดีๆ คำพูดใจดี เพลงเงียบๆ☕",
-    "🌀 เสาร์·ขอบเขต: ฝึกพูดคำว่า 'ไม่' หนึ่งครั้งวันนี้ การปกป้องเวลาและพลังงานของคุณไม่ใช่ความเห็นแก่ตัว🛡️",
-    "🌟 อาทิตย์·ชาร์จ: กำหนด 'นิสัยหลัก' เล็กๆ หนึ่งอย่างสำหรับสัปดาห์หน้า — ดื่มน้ำอุ่นและหายใจลึกสามครั้งทุกเช้า⛓️",
-  ],
-  es: [
-    "🌅 Lunes · Reinicio: Acuéstate 20 min antes esta noche. Sin pantallas. Deja que tu cerebro se recupere de verdad.🔄",
-    "🌿 Martes · Conexión: Siéntate en silencio 5 minutos hoy. No pienses — solo siente el aire entrar y salir.🌬️",
-    "💧 Miércoles · Libera: Escribe algo que te preocupe y táchalo — no todo necesita solución hoy.✍️",
-    "🌙 Jueves · Repara: Antes de dormir, escanea tu cuerpo — dedos a coronilla. Suelta cada tensión acumulada.🧘",
-    "✨ Viernes · Gratitud: Enumera tres cosas pequeñas que te dieron calidez hoy — buen café, palabra amable, canción tranquila.☕",
-    "🌀 Sábado · Límite: Practica decir 'no' una vez hoy. Proteger tu tiempo no es egoísmo, es autocuidado necesario.🛡️",
-    "🌟 Domingo · Recarga: Establece un 'hábito ancla' mínimo para la próxima semana — agua tibia y tres respiraciones profundas cada mañana.⛓️",
-  ],
-}
+const practices = {
+  zh: ["一周七个放松小练习","任选一个，按自己的节奏试试。不用从周一开始，也不用补做。","查看七个练习", [
+    "把手机放到伸手够不到的地方，给睡前留一点安静时间。",
+    "坐一会儿，感受自然的呼吸。不用刻意放慢，也不用把脑子清空。",
+    "写下一个挂心的事，再写一句「我明天可以先做什么」。",
+    "从脚到肩膀，留意身体哪里紧绷。能松一点就好，不必用力。",
+    "记下一件今天还不错的小事。一句话就够。",
+    "找一件不急的事，允许自己晚一点再处理。",
+    "选一个下周能重复的小动作，例如刷牙后把明天要用的东西放好。",
+  ]],
+  en: ["Seven small ways to unwind","Pick one and try it at your own pace. You can start any day, and there is nothing to catch up on.","See all seven practices", [
+    "Put your phone out of reach and leave a little quiet time before bed.",
+    "Sit for a moment and notice your natural breathing. No need to slow it down or clear your mind.",
+    "Write down one thing on your mind, then add one small step you could take tomorrow.",
+    "From your feet to your shoulders, notice where you feel tense. Let it ease a little if you can, without forcing it.",
+    "Write down one small thing that went well today. One sentence is enough.",
+    "Pick something that can wait and give yourself permission to do it later.",
+    "Choose one small action you can repeat next week, such as setting out what you need tomorrow after brushing your teeth.",
+  ]],
+  ms: ["Tujuh cara mudah untuk berehat","Pilih satu dan cuba mengikut rentak sendiri. Anda boleh bermula bila-bila masa, tanpa perlu menggantikan latihan yang terlepas.","Lihat ketujuh-tujuh latihan", [
+    "Letakkan telefon di luar jangkauan dan luangkan sedikit masa yang tenang sebelum tidur.",
+    "Duduk seketika dan perhatikan nafas biasa anda. Tidak perlu memperlahankannya atau mengosongkan fikiran.",
+    "Catat satu perkara yang bermain di fikiran, kemudian tulis satu langkah kecil yang boleh dibuat esok.",
+    "Perhatikan bahagian yang tegang dari kaki hingga ke bahu. Jika boleh, longgarkan sedikit tanpa memaksa.",
+    "Catat satu perkara kecil yang berjalan lancar hari ini. Satu ayat sudah cukup.",
+    "Pilih satu perkara yang tidak mendesak dan benarkan diri anda menguruskannya kemudian.",
+    "Pilih satu tindakan kecil yang boleh diulang minggu depan, contohnya sediakan barang untuk esok selepas memberus gigi.",
+  ]],
+  ja: ["気持ちをゆるめる7つの小さな練習","気になるものを一つ、自分のペースで試しましょう。何曜日から始めてもよく、できなかった分を取り戻す必要はありません。","7つの練習を見る", [
+    "スマートフォンを手の届かない所に置き、寝る前に少し静かな時間をつくりましょう。",
+    "少し座って、普段どおりの呼吸に意識を向けます。呼吸を遅くしたり、何も考えないようにしたりする必要はありません。",
+    "気がかりを一つ書き出し、明日できそうな小さな一歩を添えます。",
+    "足から肩まで、力が入っているところに気づきます。無理なく少しゆるめられれば十分です。",
+    "今日うまくいった小さなことを一つ書きます。一文で十分です。",
+    "急がなくていいことを一つ選び、あとでやることにします。",
+    "来週も繰り返せる行動を一つ選びます。たとえば歯みがきの後で、翌日使うものを用意します。",
+  ]],
+  ko: ["마음을 가라앉히는 일곱 가지 작은 연습","하나를 골라 편한 속도로 해 보세요. 어느 날에 시작해도 되고, 못 한 연습을 보충할 필요는 없어요.","일곱 가지 연습 보기", [
+    "휴대폰을 손이 닿지 않는 곳에 두고, 잠들기 전 잠깐 조용한 시간을 가져 보세요.",
+    "잠시 앉아 자연스러운 호흡을 느껴 보세요. 속도를 늦추거나 생각을 비울 필요는 없어요.",
+    "마음에 걸리는 일을 하나 적고, 내일 할 수 있는 작은 행동을 하나 덧붙여 보세요.",
+    "발부터 어깨까지 어디에 힘이 들어가 있는지 살펴보세요. 억지로 애쓰지 말고, 가능하면 조금만 힘을 빼 보세요.",
+    "오늘 잘된 작은 일 하나를 적어 보세요. 한 문장이면 충분해요.",
+    "급하지 않은 일 하나를 골라 나중에 해도 괜찮다고 스스로에게 말해 보세요.",
+    "다음 주에 반복할 작은 행동을 정해 보세요. 예를 들면 양치한 뒤 내일 쓸 물건을 준비하는 일이에요.",
+  ]],
+  th: ["เจ็ดวิธีเล็ก ๆ สำหรับผ่อนคลาย","เลือกสักข้อแล้วลองตามจังหวะของตัวเอง เริ่มวันไหนก็ได้ และไม่ต้องทำชดเชยข้อที่ข้ามไป","ดูแบบฝึกทั้งเจ็ดข้อ", [
+    "วางโทรศัพท์ให้พ้นมือ แล้วเผื่อเวลาเงียบ ๆ สักหน่อยก่อนนอน",
+    "นั่งสักครู่และสังเกตลมหายใจตามธรรมชาติ ไม่ต้องฝืนหายใจช้าลงหรือพยายามหยุดคิด",
+    "จดเรื่องที่ค้างใจหนึ่งเรื่อง แล้วเขียนสิ่งเล็ก ๆ ที่พอทำได้พรุ่งนี้ลงไปหนึ่งข้อ",
+    "สังเกตว่าตรงไหนเกร็งตั้งแต่เท้าถึงไหล่ ถ้าผ่อนได้เล็กน้อยก็พอ ไม่ต้องฝืน",
+    "จดสิ่งเล็ก ๆ ที่ไปได้ดีวันนี้หนึ่งอย่าง ประโยคเดียวก็พอ",
+    "เลือกเรื่องที่ไม่เร่งด่วนหนึ่งเรื่อง แล้วให้ตัวเองจัดการทีหลังก็ได้",
+    "เลือกสิ่งเล็ก ๆ ที่ทำซ้ำได้ในสัปดาห์หน้า เช่น เตรียมของสำหรับพรุ่งนี้หลังแปรงฟัน",
+  ]],
+  es: ["Siete maneras sencillas de relajarte","Elige una y pruébala a tu ritmo. Puedes empezar cualquier día y no tienes que recuperar las que dejes pasar.","Ver las siete prácticas", [
+    "Deja el móvil fuera de tu alcance y reserva un rato tranquilo antes de acostarte.",
+    "Siéntate un momento y presta atención a tu respiración natural. No hace falta ralentizarla ni dejar la mente en blanco.",
+    "Escribe una preocupación y añade un pequeño paso que puedas dar mañana.",
+    "Desde los pies hasta los hombros, nota dónde sientes tensión. Si puedes, afloja un poco, sin forzarte.",
+    "Anota una pequeña cosa que haya ido bien hoy. Una frase basta.",
+    "Elige algo que no sea urgente y date permiso para hacerlo más tarde.",
+    "Elige una acción pequeña que puedas repetir la semana que viene, como preparar lo que usarás mañana después de lavarte los dientes.",
+  ]],
+} as const satisfies Record<Locale, WeeklyPractice>
 
-interface DailyBriefingProps {
-  lang: Locale
-}
-
-export default function DailyBriefing({ lang }: DailyBriefingProps) {
-  const dayOfWeek = new Date().getDay() // 0=Sun ... 6=Sat
-  // Adjust: Mon=0, Tue=1, ..., Sun=6
-  const adjustedDay = dayOfWeek === 0 ? 6 : dayOfWeek - 1
-  const tips = BRIEFINGS[lang] || BRIEFINGS.en
-  const tip = tips[adjustedDay] || tips[0]
-
+export default function DailyBriefing({ lang }: { lang: Locale }) {
+  const [title, intro, label, steps] = practices[lang]
   return (
-    <section aria-labelledby="daily-briefing" className="mx-auto max-w-3xl px-4 pb-5 sm:px-6">
-      <div className="flex items-start gap-3 rounded-3xl border border-[#b8d3c3] bg-[#e9f4ed] p-5 shadow-xl sm:gap-4 sm:p-8">
-        <span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#d4eadd]">📋</span>
-        <div className="min-w-0">
-          <h2 id="daily-briefing" className="text-lg font-semibold text-[#214b3a]">
-            {lang === "zh" ? "今日健康简报" : lang === "ms" ? "Ringkasan Kesihatan Harian" : lang === "ja" ? "今日の健康ブリーフィング" : lang === "ko" ? "오늘의 건강 브리핑" : lang === "th" ? "สรุปสุขภาพประจำวัน" : lang === "es" ? "Resumen de Salud de Hoy" : "Daily Health Briefing"}
-          </h2>
-          <p className="mt-2 text-base leading-relaxed text-[#263e34]">
-            {tip}
-          </p>
-        </div>
+    <section aria-labelledby="weekly-practices" className="mx-auto max-w-3xl px-4 pb-5 sm:px-6">
+      <div className="rounded-3xl border border-[#b8d3c3] bg-[#e9f4ed] p-5 shadow-xl sm:p-8">
+        <h2 id="weekly-practices" className="text-lg font-semibold text-[#214b3a]">{title}</h2>
+        <p className="mt-2 text-base leading-relaxed text-[#263e34]">{intro}</p>
+        <details className="mt-4">
+          <summary className="min-h-11 cursor-pointer rounded-xl border border-[#9ab8a8] bg-[#f8fcf9] px-4 py-3 font-semibold text-[#214b3a] focus-visible:outline focus-visible:outline-2">{label}</summary>
+          <ol className="mt-4 list-decimal space-y-3 ps-6 text-sm leading-relaxed text-[#263e34] sm:text-base">
+            {steps.map((step, index) => <li key={index}>{step}</li>)}
+          </ol>
+        </details>
       </div>
     </section>
   )

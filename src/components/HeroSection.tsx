@@ -1,10 +1,11 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import Image from "next/image"
 import Link from "next/link"
 import { useLanguage } from "@/context/LanguageContext"
 import { useTheme, type ThemeType } from "@/context/ThemeContext"
+import type { Locale } from "@/types"
 import BreathingGuide from "./BreathingGuide"
 
 const RELAX_LABELS: Record<string, string> = {
@@ -17,12 +18,17 @@ const RELAX_LABELS: Record<string, string> = {
   es: "🧘 Relajación Rápida 1 Min",
 }
 
-const THEME_OPTIONS: { id: ThemeType; label: string; icon: string }[] = [
-  { id: "forest", label: "Forest", icon: "🌲" },
-  { id: "twilight", label: "Twilight", icon: "🌅" },
-  { id: "deepsea", label: "Deep Sea", icon: "🌊" },
-  { id: "starry", label: "Starry", icon: "✨" },
-]
+const THEME_OPTIONS = ["forest", "twilight", "deepsea", "starry", "deepcalm", "earth", "winter_night"] as const satisfies readonly ThemeType[]
+
+const copy = {
+  zh: ["页面主题", "森林", "暮色", "深海", "星空", "宇宙", "大地", "冬夜", "下载七天睡眠日记"],
+  en: ["Page theme", "Forest", "Twilight", "Deep sea", "Starry sky", "Space", "Earth", "Winter night", "Download seven-day sleep diary"],
+  ms: ["Tema halaman", "Hutan", "Senja", "Laut dalam", "Langit berbintang", "Angkasa", "Bumi", "Malam musim sejuk", "Muat turun diari tidur tujuh hari"],
+  ja: ["ページのテーマ", "森", "夕暮れ", "深海", "星空", "宇宙", "大地", "冬の夜", "7日分の睡眠日記をダウンロード"],
+  ko: ["페이지 테마", "숲", "황혼", "심해", "별이 빛나는 하늘", "우주", "대지", "겨울밤", "7일 수면 일기 내려받기"],
+  th: ["ธีมหน้าเว็บ", "ป่า", "ยามพลบค่ำ", "ทะเลลึก", "ท้องฟ้าที่มีดาว", "อวกาศ", "ผืนดิน", "คืนฤดูหนาว", "ดาวน์โหลดแบบบันทึกการนอน 7 วัน"],
+  es: ["Tema de la página", "Bosque", "Crepúsculo", "Mar profundo", "Cielo estrellado", "Espacio", "Tierra", "Noche de invierno", "Descargar el diario de sueño de siete días"],
+} as const satisfies Record<Locale, readonly [string,string,string,string,string,string,string,string,string]>
 
 export default function HeroSection({
   title,
@@ -34,13 +40,11 @@ export default function HeroSection({
   ctaText: string
 }) {
   const [showBreathing, setShowBreathing] = useState(false)
-  const [themeOpen, setThemeOpen] = useState(false)
   const { locale, tt } = useLanguage()
   const { theme, setTheme } = useTheme()
-
-  const currentThemeLabel =
-    THEME_OPTIONS.find((t) => t.id === theme) ||
-    { id: "forest", label: "Forest", icon: "🌲" }
+  const labels = copy[locale]
+  const [ready, setReady] = useState(false)
+  useEffect(() => setReady(true), [])
 
   return (
     <>
@@ -70,42 +74,15 @@ export default function HeroSection({
               </a>
             </div>
 
-            <div className="relative mt-6 inline-flex items-center gap-1">
-              <button
-                type="button"
-                aria-expanded={themeOpen}
-                onClick={() => setThemeOpen((v) => !v)}
-                className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-[#91b9ab] bg-[#203b33] px-3 text-sm text-[#f4faf6] transition-colors hover:bg-[#25443a]"
-              >
-                <span>{currentThemeLabel.icon}</span>
-                <span>{currentThemeLabel.label}</span>
-                <svg
-                  className={`w-3 h-3 transition-transform duration-200 ${themeOpen ? "rotate-180" : ""}`}
-                  fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}
-                >
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
-                </svg>
-              </button>
-
-              {themeOpen && (
-                <div className="absolute top-full left-0 z-30 mt-2 grid w-56 grid-cols-2 gap-1 rounded-xl border border-[#91b9ab] bg-[#132723] p-1.5 shadow-xl">
-                  {THEME_OPTIONS.map((opt) => (
-                    <button
-                      key={opt.id}
-                      onClick={() => { setTheme(opt.id); setThemeOpen(false) }}
-                      className={`flex flex-col items-center gap-0.5 px-3 py-2 rounded-lg text-[10px] transition-all ${
-                        theme === opt.id
-                          ? "bg-[#25443a] text-[#c2f4df]"
-                          : "text-[#f4faf6] hover:bg-[#203b33]"
-                      }`}
-                    >
-                      <span className="text-base">{opt.icon}</span>
-                      <span>{opt.label}</span>
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
+            <label className="mt-6 flex w-fit max-w-full flex-col gap-1 text-sm font-medium text-[#d6e8df]">
+              {labels[0]}
+              <select value={theme} onChange={(event) => {
+                const value = THEME_OPTIONS.find((item) => item === event.target.value)
+                if (value) setTheme(value)
+              }} disabled={!ready} className="min-h-11 max-w-full rounded-lg border border-[#91b9ab] bg-[#203b33] px-3 text-sm text-[#f4faf6] focus-visible:outline focus-visible:outline-2">
+                {THEME_OPTIONS.map((id, i) => <option key={id} value={id}>{labels[i + 1]}</option>)}
+              </select>
+            </label>
           </div>
           <div className="relative isolate flex min-h-40 items-end overflow-hidden rounded-b-3xl p-4 sm:p-6 md:rounded-bl-none md:rounded-r-3xl">
             <Image src="/images/sleep-forest.webp" alt="" fill priority sizes="(min-width: 768px) 45vw, 100vw" className="-z-20 object-cover" />
@@ -114,28 +91,13 @@ export default function HeroSection({
               <Link href={`/${locale}/library`} className="rounded-xl bg-[#f8fcf9] px-4 py-2.5 text-sm font-semibold text-[#172a24] hover:bg-[#e5f2e9]">
                 {tt("nav.library")} <span aria-hidden="true">→</span>
               </Link>
-              {locale === "zh" && (
-                <a href="/zh/downloads/sleep-diary.csv" download className="rounded-xl bg-[#203b33] px-4 py-2.5 text-sm font-semibold text-[#f4faf6] hover:bg-[#25443a]">
-                  下载 7 天睡眠日记
-                </a>
-              )}
-              {locale === "en" && (
-                <a href="/en/downloads/sleep-diary.csv" download className="rounded-xl bg-[#203b33] px-4 py-2.5 text-sm font-semibold text-[#f4faf6] hover:bg-[#25443a]">
-                  Download sleep diary
-                </a>
-              )}
+              <a href={`/${locale}/downloads/sleep-diary.csv`} download className="rounded-xl bg-[#203b33] px-4 py-2.5 text-sm font-semibold text-[#f4faf6] hover:bg-[#25443a]">
+                {labels[8]}
+              </a>
             </div>
           </div>
         </div>
       </section>
-
-      {/* Click-away handler for theme dropdown */}
-      {themeOpen && (
-        <div
-          className="fixed inset-0 z-0"
-          onClick={() => setThemeOpen(false)}
-        />
-      )}
 
       {showBreathing && <BreathingGuide onClose={() => setShowBreathing(false)} />}
     </>
