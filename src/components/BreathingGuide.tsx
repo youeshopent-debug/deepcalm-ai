@@ -5,6 +5,7 @@ import { audioEngine } from "@/lib/audioEngine"
 import { useEffect, useState, useCallback, useRef } from "react"
 import { X } from "lucide-react"
 import { createPortal } from "react-dom"
+import BreathingFox from "./BreathingFox"
 
 const BREATHING_LABELS: Record<string, { title: string; inhale: string; hold: string; exhale: string; done: string }> = {
   zh: { title: "🧘 4-7-8 呼吸引导", inhale: "慢慢吸气", hold: "轻轻停一停", exhale: "慢慢呼气", done: "✨ 感觉如何？愿这份平静陪你入眠" },
@@ -30,10 +31,6 @@ type Phase = "inhale" | "hold" | "exhale" | "done"
 
 const TOTAL_ROUNDS = 3
 const PHASE_MS = { inhale: 4000, hold: 7000, exhale: 8000 } as const
-
-// The approved picture-book storyboard is an atlas. Crop a single frame
-// with CSS so people only see the current action and the art loads once.
-const ATLAS_X = { inhale: "2.92%", hold: "50.19%", exhale: "97.27%", done: "50.19%" } as const
 
 export default function BreathingGuide({ onClose }: { onClose: () => void }) {
   const { locale } = useLanguage()
@@ -163,16 +160,7 @@ export default function BreathingGuide({ onClose }: { onClose: () => void }) {
         <p className="mb-3 text-xs font-semibold tracking-widest text-[#bce4cd]" aria-hidden="true">
           {new Intl.NumberFormat(locale).format(round)} / {new Intl.NumberFormat(locale).format(TOTAL_ROUNDS)}
         </p>
-        <div
-          data-breathing-phase={phase}
-          aria-hidden="true"
-          className="aspect-[474/594] w-[min(66vw,31dvh,270px)] max-w-full overflow-hidden rounded-xl border border-[#9db496] bg-[#20372e] bg-no-repeat shadow-[0_12px_40px_rgba(1,18,12,0.38)]"
-          style={{
-            backgroundImage: "url('/images/breathing/moonlit-fox.webp')",
-            backgroundSize: "324.05% auto",
-            backgroundPosition: `${ATLAS_X[phase]} 40.47%`,
-          }}
-        />
+        <BreathingFox phase={phase} progress={progress} />
         <p className="mt-4 text-lg font-semibold text-[#f4faf6] sm:text-2xl" aria-live="polite">
           {phase === "done" ? labels.done : labels[phase]}
         </p>
