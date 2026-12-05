@@ -12,6 +12,7 @@
  */
 
 import type { Locale } from "@/types"
+import { offlineBreathCopy } from "@/lib/meditation-copy"
 
 /* ── Types ── */
 
@@ -73,10 +74,10 @@ function inferTheme(input: MeditationInput): VisualTheme {
     return TOPIC_THEME_MAP[input.topicSlug]
   }
   const emotion = (input.emotion || "").toLowerCase()
-  if (/焦虑|stress|anxious|stressed|不安|紧张/.test(emotion)) return "forest"
-  if (/失眠|insomnia|sleep|tired|疲|困|眠/.test(emotion)) return "deepsea"
-  if (/悲伤|sad|grief|depress|孤独|lonely|loss/.test(emotion)) return "starry"
-  if (/愤怒|angry|frustrat|烦躁|irritat/.test(emotion)) return "twilight"
+  if (/焦虑|stress|anxious|stressed|不安|紧张|tensión|ketegangan|緊張|긴장|ตึงเครียด/.test(emotion)) return "forest"
+  if (/失眠|insomnia|sleep|tired|疲|困|眠|睡前|tidur|잠들|นอน|dormir/.test(emotion)) return "deepsea"
+  if (/悲伤|低落|sad|grief|depress|孤独|lonely|loss|sedih|悲し|슬픔|เศร้า|tristeza/.test(emotion)) return "starry"
+  if (/愤怒|angry|frustrat|烦躁|irritat|geram|いら立|짜증|หงุดหงิด|frustración/.test(emotion)) return "twilight"
   return "forest"
 }
 
@@ -195,47 +196,36 @@ const FALLBACK_SCRIPTS: Partial<Record<Locale, MeditationScript[]>> = {
 }
 
 function getFallbackScript(input: MeditationInput): MeditationScript {
-  // ── Micro (60s) mode: return a compact breath-only script ──
-  if (input.duration === "micro") {
-    const theme = inferTheme(input)
-    const zh = input.locale === "zh"
+  const scripts = FALLBACK_SCRIPTS[input.locale]
+  if (input.duration === "micro" || !scripts?.length) {
+    const [title, ...steps] = offlineBreathCopy[input.locale]
     return {
-      title: zh ? "一分钟呼吸" : "One-Minute Breath",
-      lines: [
-        { text: zh ? "坐直或躺下……轻轻闭上眼睛……" : "Sit or lie down… gently close your eyes…", startAt: 0, breathInstruction: "inhale", durationSec: 10 },
-        { text: zh ? "深深吸气……感受空气充满胸腔……" : "Breathe in deeply… feel the air fill your chest…", startAt: 10, breathInstruction: "inhale", durationSec: 8 },
-        { text: zh ? "屏住……" : "Hold…", startAt: 18, breathInstruction: "hold", durationSec: 6 },
-        { text: zh ? "缓缓呼气……让紧张随之离开……" : "Exhale slowly… let the tension drift away…", startAt: 24, breathInstruction: "exhale", durationSec: 10 },
-        { text: zh ? "再吸一口气……感受此刻的平静……" : "Take another breath… feel the calm of this moment…", startAt: 34, breathInstruction: "inhale", durationSec: 10 },
-        { text: zh ? "呼气……放松肩膀……" : "Exhale… relax your shoulders…", startAt: 44, breathInstruction: "exhale", durationSec: 10 },
-        { text: zh ? "当你准备好……慢慢睁开眼睛……" : "When you're ready… slowly open your eyes…", startAt: 54, breathInstruction: "neutral", durationSec: 6 },
-      ],
-      visualTheme: theme,
+      title,
+      lines: steps.map((text, index) => ({
+        text,
+        startAt: index * 12,
+        durationSec: 12,
+        breathInstruction: "neutral",
+      })),
+      visualTheme: inferTheme(input),
       audioPreset: "relaxation",
       totalSeconds: 60,
     }
   }
 
-  const scripts = FALLBACK_SCRIPTS[input.locale] || FALLBACK_SCRIPTS.en || FALLBACK_SCRIPTS.zh!
-  if (!scripts) {
-    return {
-      title: "Simple Breath",
-      lines: [
-        { text: "Sit comfortably… close your eyes…", startAt: 0, breathInstruction: "inhale", durationSec: 15 },
-        { text: "Hold…", startAt: 15, breathInstruction: "hold", durationSec: 10 },
-        { text: "Exhale slowly…", startAt: 25, breathInstruction: "exhale", durationSec: 12 },
-        { text: "Breathe naturally… feel the air…", startAt: 37, breathInstruction: "neutral", durationSec: 20 },
-        { text: "When ready… open your eyes…", startAt: 57, breathInstruction: "inhale", durationSec: 14 },
-      ],
-      visualTheme: "forest",
-      audioPreset: "relaxation",
-      totalSeconds: 71,
-    }
-  }
   const theme = inferTheme(input)
   const matched = scripts.find((s) => s.visualTheme === theme)
   if (matched) return { ...matched, lines: [...matched.lines] }
   return { ...scripts[0], lines: [...scripts[0].lines] }
+}
+
+export const meditationLocalOnly = process.env.NEXT_PUBLIC_MEDITATION_LOCAL_ONLY === "1"
+
+function offlineResult(input: MeditationInput) {
+  return {
+    script: getFallbackScript(input),
+    usage: { model: "fallback-template", inputTokens: 0, outputTokens: 0, cost: 0 },
+  }
 }
 
 /* ── Public entry point ── */
@@ -244,6 +234,8 @@ export async function generateMeditationScript(input: MeditationInput): Promise<
   script: MeditationScript
   usage: { model: string; inputTokens: number; outputTokens: number; cost: number }
 }> {
+  if (meditationLocalOnly) return offlineResult(input)
+
   // 优先调用 Cloudflare Function
   try {
     const res = await fetch("/api/meditation-script", {
@@ -282,8 +274,5 @@ export async function generateMeditationScript(input: MeditationInput): Promise<
   }
 
   // 降级：本地模板
-  return {
-    script: getFallbackScript(input),
-    usage: { model: "fallback-template", inputTokens: 0, outputTokens: 0, cost: 0 },
-  }
+  return offlineResult(input)
 }

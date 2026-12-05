@@ -1,5 +1,9 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  env: {
+    // /api/meditation-script is currently a Cloudflare Pages function, not a Vercel route.
+    NEXT_PUBLIC_MEDITATION_LOCAL_ONLY: process.env.VERCEL === "1" ? "1" : "0",
+  },
   images: { unoptimized: true },
   async redirects() {
     return [

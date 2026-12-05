@@ -1,83 +1,20 @@
 "use client"
 
-import { useState, useCallback, useEffect, useRef } from "react"
+import { useState, useCallback, useEffect, useId, useRef } from "react"
+import { createPortal } from "react-dom"
 import { useLanguage } from "@/context/LanguageContext"
 import { useTheme } from "@/context/ThemeContext"
 import { audioEngine } from "@/lib/audioEngine"
-import { generateMeditationScript } from "@/lib/meditationScriptEngine"
-import type { MeditationScript, MeditationInput, VisualTheme } from "@/lib/meditationScriptEngine"
+import { generateMeditationScript, meditationLocalOnly } from "@/lib/meditationScriptEngine"
+import type { MeditationScript, MeditationInput } from "@/lib/meditationScriptEngine"
 import { createSessionClock, computeTick, getElapsedSeconds, pauseClock, resumeClock } from "@/lib/sessionOrchestrator"
 import type { SessionClock, TickAction } from "@/lib/sessionOrchestrator"
 import { saveSession, generateSessionId } from "@/lib/meditationHistory"
 import { X, Pause, Play, SkipForward, Sparkles } from "lucide-react"
 
-/* ── Locale labels ── */
-
-const LABELS: Record<string, {
-  title: string; subtitle: string; customLabel: string; customPlaceholder: string
-  startBtn: string; generating: string; pause: string; resume: string; skip: string
-  exit: string; completed: string; durationLabel: string; saveLabel: string
-  quickOptions: { label: string; emotion: string }[]
-}> = {
-  zh: {
-    title: "🧘 AI 引导冥想",
-    subtitle: "选择一个主题，或描述你此刻的感受，我将为你生成专属冥想引导",
-    customLabel: "描述你的感受（选填）",
-    customPlaceholder: "例如：今天工作压力很大，感到焦虑…",
-    startBtn: "开始冥想",
-    generating: "正在倾听你的内心，生成专属引导…",
-    pause: "暂停",
-    resume: "继续",
-    skip: "跳过",
-    exit: "退出",
-    completed: "🌙 冥想完成",
-    durationLabel: "时长",
-    saveLabel: "已完成",
-    quickOptions: [
-      { label: "😰 缓解焦虑", emotion: "焦虑不安，希望平静下来" },
-      { label: "😴 改善睡眠", emotion: "失眠困扰，难以入睡" },
-      { label: "😢 安抚悲伤", emotion: "感到悲伤失落" },
-      { label: "😤 释放愤怒", emotion: "愤怒烦躁，需要释放" },
-      { label: "🌿 深度放松", emotion: "只想彻底放松身心" },
-    ],
-  },
-  en: {
-    title: "🧘 AI-Guided Meditation",
-    subtitle: "Choose a theme or describe how you feel — I'll craft a personal guided session",
-    customLabel: "Describe your feelings (optional)",
-    customPlaceholder: "e.g., Stressed from work today, feeling anxious…",
-    startBtn: "Start Meditation",
-    generating: "Listening to your heart, generating your guide…",
-    pause: "Pause",
-    resume: "Resume",
-    skip: "Skip",
-    exit: "Exit",
-    completed: "🌙 Meditation Complete",
-    durationLabel: "Duration",
-    saveLabel: "Completed",
-    quickOptions: [
-      { label: "😰 Calm Anxiety", emotion: "Anxious and restless, seeking calm" },
-      { label: "😴 Deep Sleep", emotion: "Trouble sleeping, struggling with insomnia" },
-      { label: "😢 Soothe Sadness", emotion: "Feeling sad and low" },
-      { label: "😤 Release Anger", emotion: "Angry and frustrated, need release" },
-      { label: "🌿 Deep Relaxation", emotion: "Just want to fully relax" },
-    ],
-  },
-}
-
-/* ── Meditation state machine ── */
+import { meditationCopy } from "@/lib/meditation-copy"
 
 type SessionState = "idle" | "loading" | "playing" | "paused" | "completed"
-
-/* ── Theme mapping for quick options ── */
-
-const EMOTION_THEME_HINT: Record<string, VisualTheme> = {
-  anxiety: "forest",
-  sleep: "deepsea",
-  sad: "starry",
-  angry: "twilight",
-  relax: "forest",
-}
 
 export default function MeditationController({ onClose, initialEmotion, duration }: {
   onClose: () => void
@@ -86,7 +23,12 @@ export default function MeditationController({ onClose, initialEmotion, duration
 }) {
   const { locale } = useLanguage()
   const { setTheme } = useTheme()
-  const labels = LABELS[locale] || LABELS.en
+  const labels = meditationCopy[locale]
+  const [title, subtitle, feelings, placeholder, start, loading, pause, resume, skip, exit, complete,
+    inhale, hold, exhale, starting, minutes, done, offline, ...themes] = labels
+  const feelingsId = useId()
+  const closeRef = useRef<HTMLButtonElement>(null)
+  const [isOffline, setIsOffline] = useState(false)
 
   /* ── State ── */
   const [state, setState] = useState<SessionState>("idle")
@@ -176,13 +118,14 @@ export default function MeditationController({ onClose, initialEmotion, duration
     cleanup()
 
     const input: MeditationInput = {
-      emotion: emotion || "放松身心",
+      emotion: emotion || labels[22],
       locale,
       duration: duration || "medium",
     }
 
     try {
-      const { script: s } = await generateMeditationScript(input)
+      const { script: s, usage } = await generateMeditationScript(input)
+      setIsOffline(usage.model === "fallback-template")
       setScript(s)
       scriptRef.current = s
 
@@ -217,7 +160,8 @@ export default function MeditationController({ onClose, initialEmotion, duration
     } catch {
       // On failure, try one more time with a fallback emotion
       try {
-        const { script: s } = await generateMeditationScript({ emotion: "放松", locale, duration: duration || "short" })
+        const { script: s, usage } = await generateMeditationScript({ emotion: labels[22], locale, duration: duration || "short" })
+        setIsOffline(usage.model === "fallback-template")
         setScript(s)
         scriptRef.current = s
         setTheme(s.visualTheme)
@@ -245,7 +189,7 @@ export default function MeditationController({ onClose, initialEmotion, duration
         onClose()
       }
     }
-  }, [locale, setTheme, cleanup, startTickLoop, onClose])
+  }, [locale, labels, duration, setTheme, cleanup, startTickLoop, onClose])
 
   /* ── Auto-trigger from external (e.g. Library topic card) ── */
   const autoStartedRef = useRef(false)
@@ -323,65 +267,87 @@ export default function MeditationController({ onClose, initialEmotion, duration
     setCustomText("")
   }, [])
 
+  useEffect(() => {
+    const origin = document.activeElement
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = "hidden"
+    return () => {
+      document.body.style.overflow = previousOverflow
+      if (origin instanceof HTMLElement && origin.isConnected) origin.focus()
+    }
+  }, [])
+
+  useEffect(() => {
+    if (state === "idle" || state === "playing") closeRef.current?.focus()
+  }, [state])
+
+  // Render above the fixed site navigation, outside the page stacking context.
+  const overlay = (content: React.ReactNode) =>
+    typeof document === "undefined" ? null : createPortal(content, document.body)
+
   /* ── Render: IDLE state ── */
   if (state === "idle") {
-    return (
-      <div className="fixed inset-0 z-[999] flex items-center justify-center">
+    return overlay(
+      <div role="dialog" aria-modal="true" aria-label={title} onKeyDown={(event) => {
+        if (event.key === "Escape") handleExit()
+      }} className="fixed inset-0 z-[999] flex items-center justify-center">
         <div className="absolute inset-0 bg-dc-deep/90 backdrop-blur-xl -z-10" onClick={handleExit} />
-        <div className="relative z-10 w-full max-w-lg mx-auto px-6 py-10 max-h-[90vh] overflow-y-auto">
+        <div className="relative z-10 w-full max-w-lg mx-auto px-6 py-6 max-h-[90dvh] overflow-y-auto">
+          <button ref={closeRef} type="button" onClick={handleExit}
+            className="ml-auto mb-3 flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-dc-text focus-visible:outline focus-visible:outline-2">
+            <X aria-hidden="true" className="h-4 w-4" />{exit}
+          </button>
           {/* Title */}
-          <h2 className="text-2xl font-semibold text-dc-text text-center mb-2">{labels.title}</h2>
-          <p className="text-dc-muted text-sm text-center mb-8 leading-relaxed">{labels.subtitle}</p>
+          <h2 className="text-2xl font-semibold text-dc-text text-center mb-2">{title}</h2>
+          <p className="text-dc-muted text-sm text-center mb-8 leading-relaxed">{meditationLocalOnly ? offline : subtitle}</p>
 
           {/* Quick-select cards */}
           <div className="grid grid-cols-1 gap-3 mb-6">
-            {labels.quickOptions.map((opt) => {
-              const isSelected = selectedEmotion === opt.emotion
+            {themes.map((theme) => {
+              const isSelected = selectedEmotion === theme
               return (
                 <button
-                  key={opt.label}
-                  onClick={() => handleQuickSelect(opt.emotion)}
+                  key={theme}
+                  type="button"
+                  aria-pressed={isSelected}
+                  onClick={() => handleQuickSelect(theme)}
                   className={`text-left px-5 py-4 rounded-xl border transition-all duration-200 ${
                     isSelected
                       ? "border-dc-accent/60 bg-dc-accent/10 shadow-sm shadow-dc-accent/10"
                       : "border-dc-surface/30 bg-dc-surface/10 hover:border-dc-surface/50 hover:bg-dc-surface/20"
                   }`}
                 >
-                  <span className="text-dc-text text-sm font-medium">{opt.label}</span>
+                  <span className="text-dc-text text-sm font-medium">{theme}</span>
                 </button>
               )
             })}
           </div>
 
           {/* Custom text input */}
-          <div className="mb-6">
-            <label className="block text-dc-muted text-xs mb-2">{labels.customLabel}</label>
+          {!meditationLocalOnly && <div className="mb-6">
+            <label htmlFor={feelingsId} className="block text-dc-muted text-xs mb-2">{feelings}</label>
             <textarea
+              id={feelingsId}
               value={customText}
               onChange={(e) => setCustomText(e.target.value)}
-              placeholder={labels.customPlaceholder}
+              placeholder={placeholder}
               rows={3}
               className="w-full bg-dc-surface/20 border border-dc-surface/30 rounded-xl px-4 py-3 text-sm text-dc-text placeholder-dc-muted/40 resize-none focus:outline-none focus:border-dc-accent/50 transition-colors"
               onFocus={() => setSelectedEmotion("")}
             />
-          </div>
+          </div>}
 
           {/* Start button */}
           <button
-            onClick={() => handleStart(customText.trim() || selectedEmotion || "放松身心")}
+            onClick={() => handleStart(customText.trim() || selectedEmotion)}
             disabled={false}
             className="w-full py-4 rounded-xl bg-dc-accent/20 hover:bg-dc-accent/30 border border-dc-accent/30 text-dc-accent font-medium transition-all duration-200 disabled:opacity-30 disabled:cursor-not-allowed"
           >
             <span className="flex items-center justify-center gap-2">
               <Sparkles className="w-4 h-4" />
-              {labels.startBtn}
+              {start}
             </span>
           </button>
-
-          {/* Close hint */}
-          <p className="mt-6 text-center text-dc-muted/30 text-[10px] tracking-wide">
-            {locale === "zh" ? "点击背景或退出可关闭" : "Tap background or exit to close"}
-          </p>
         </div>
       </div>
     )
@@ -389,13 +355,13 @@ export default function MeditationController({ onClose, initialEmotion, duration
 
   /* ── Render: LOADING state ── */
   if (state === "loading") {
-    return (
+    return overlay(
       <div className="fixed inset-0 z-[999] flex items-center justify-center">
         <div className="absolute inset-0 bg-dc-deep/90 backdrop-blur-xl -z-10" />
         <div className="relative z-10 flex flex-col items-center gap-6 px-6">
           {/* Spinner */}
           <div className="w-12 h-12 rounded-full border-2 border-dc-accent/30 border-t-dc-accent animate-spin" />
-          <p className="text-dc-text/70 text-sm text-center animate-pulse">{labels.generating}</p>
+          <p className="text-dc-text/70 text-sm text-center animate-pulse">{loading}</p>
         </div>
       </div>
     )
@@ -408,23 +374,27 @@ export default function MeditationController({ onClose, initialEmotion, duration
     const breathPhase = tick?.breathPhase ?? "neutral"
     const isPaused = state === "paused"
 
-    return (
-      <div className="fixed inset-0 z-[999] flex flex-col">
+    return overlay(
+      <div role="dialog" aria-modal="true" aria-label={title} onKeyDown={(event) => {
+        if (event.key === "Escape") handleExit()
+      }} className="fixed inset-0 z-[999] flex flex-col overflow-y-auto">
         <div className="absolute inset-0 bg-dc-deep/85 backdrop-blur-sm -z-10" />
 
         {/* Top bar — close button */}
         <div className="relative z-10 flex justify-end p-4 sm:p-6">
           <button
+            ref={closeRef}
             onClick={handleExit}
             className="p-2 rounded-full bg-dc-surface/30 hover:bg-dc-surface/50 text-dc-muted hover:text-dc-text transition-all"
-            aria-label={labels.exit}
+            aria-label={exit}
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Center content */}
-        <div className="relative z-10 flex-1 flex flex-col items-center justify-center px-6 max-w-2xl mx-auto w-full">
+        <div className="relative z-10 flex-1 flex flex-col items-center justify-center px-4 pb-4 sm:px-6 max-w-2xl mx-auto w-full">
+          {isOffline && <p role="status" className="mb-3 text-center text-sm text-dc-muted">{offline}</p>}
           {/* Breath indicator — side pill */}
           <div className="mb-8">
             <span className={`inline-block px-4 py-1.5 rounded-full text-xs font-medium tracking-wide transition-all duration-500 ${
@@ -433,9 +403,9 @@ export default function MeditationController({ onClose, initialEmotion, duration
               breathPhase === "exhale" ? "bg-sky-500/20 text-sky-300 border border-sky-500/30" :
               "bg-dc-surface/20 text-dc-muted border border-dc-surface/20"
             }`}>
-              {breathPhase === "inhale" ? (locale === "zh" ? "🌬️ 吸气" : "🌬️ Inhale") :
-               breathPhase === "hold"   ? (locale === "zh" ? "💎 屏息" : "💎 Hold") :
-               breathPhase === "exhale" ? (locale === "zh" ? "🌊 呼气" : "🌊 Exhale") :
+              {breathPhase === "inhale" ? inhale :
+               breathPhase === "hold"   ? hold :
+               breathPhase === "exhale" ? exhale :
                ""}
             </span>
           </div>
@@ -455,7 +425,7 @@ export default function MeditationController({ onClose, initialEmotion, duration
             )}
             {!currentLine && (
               <p className="text-dc-muted/40 text-sm animate-pulse">
-                {locale === "zh" ? "即将开始…" : "Starting…"}
+                {starting}
               </p>
             )}
           </div>
@@ -471,16 +441,16 @@ export default function MeditationController({ onClose, initialEmotion, duration
           </div>
 
           {/* Controls */}
-          <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-4">
             {/* Pause / Resume */}
             <button
               onClick={isPaused ? handleResume : handlePause}
               className="flex items-center gap-2 px-6 py-3 rounded-xl bg-dc-surface/20 hover:bg-dc-surface/35 border border-dc-surface/30 text-dc-text text-sm font-medium transition-all"
             >
               {isPaused ? (
-                <><Play className="w-4 h-4" /> {labels.resume}</>
+                <><Play className="w-4 h-4" /> {resume}</>
               ) : (
-                <><Pause className="w-4 h-4" /> {labels.pause}</>
+                <><Pause className="w-4 h-4" /> {pause}</>
               )}
             </button>
 
@@ -489,7 +459,7 @@ export default function MeditationController({ onClose, initialEmotion, duration
               onClick={handleSkip}
               className="flex items-center gap-2 px-4 py-3 rounded-xl bg-dc-surface/10 hover:bg-dc-surface/25 border border-dc-surface/20 text-dc-muted text-sm transition-all"
             >
-              <SkipForward className="w-4 h-4" /> {labels.skip}
+              <SkipForward className="w-4 h-4" /> {skip}
             </button>
 
             {/* Exit */}
@@ -497,7 +467,7 @@ export default function MeditationController({ onClose, initialEmotion, duration
               onClick={handleExit}
               className="px-4 py-3 rounded-xl bg-dc-surface/10 hover:bg-dc-surface/25 border border-dc-surface/20 text-dc-muted text-sm transition-all"
             >
-              {labels.exit}
+              {exit}
             </button>
           </div>
         </div>
@@ -506,7 +476,7 @@ export default function MeditationController({ onClose, initialEmotion, duration
   }
 
   /* ── Render: COMPLETED state ── */
-  return (
+  return overlay(
     <div className="fixed inset-0 z-[999] flex items-center justify-center">
       <div className="absolute inset-0 bg-dc-deep/90 backdrop-blur-xl -z-10" onClick={handleCompleteAndExit} />
       <div className="relative z-10 flex flex-col items-center px-6 max-w-sm w-full text-center">
@@ -516,7 +486,8 @@ export default function MeditationController({ onClose, initialEmotion, duration
         </div>
 
         {/* Title */}
-        <h2 className="text-2xl font-semibold text-dc-text mb-3">{labels.completed}</h2>
+        <h2 className="text-2xl font-semibold text-dc-text mb-3">{complete}</h2>
+        {isOffline && <p className="mb-2 text-sm text-dc-muted">{offline}</p>}
 
         {/* Script title */}
         {script && (
@@ -529,14 +500,8 @@ export default function MeditationController({ onClose, initialEmotion, duration
         <div className="flex gap-6 mb-8">
           <div className="text-center">
             <p className="text-dc-text text-lg font-medium">{Math.round(elapsedSec / 60)}</p>
-            <p className="text-dc-muted/50 text-xs">{locale === "zh" ? "分钟" : "min"}</p>
+            <p className="text-dc-muted/50 text-xs">{minutes}</p>
           </div>
-          {script && (
-            <div className="text-center">
-              <p className="text-dc-text text-lg font-medium capitalize">{script.visualTheme}</p>
-              <p className="text-dc-muted/50 text-xs">{locale === "zh" ? "主题" : "theme"}</p>
-            </div>
-          )}
         </div>
 
         {/* Confirm button */}
@@ -544,12 +509,10 @@ export default function MeditationController({ onClose, initialEmotion, duration
           onClick={handleCompleteAndExit}
           className="px-8 py-3 rounded-xl bg-dc-accent/20 hover:bg-dc-accent/30 border border-dc-accent/30 text-dc-accent font-medium transition-all"
         >
-          {locale === "zh" ? "✨ 感觉很好" : "✨ Feel Great"}
+          {done}
         </button>
 
-        <p className="mt-6 text-dc-muted/30 text-[10px] tracking-wide">
-          {locale === "zh" ? "点击任意位置关闭" : "Tap anywhere to close"}
-        </p>
+
       </div>
     </div>
   )

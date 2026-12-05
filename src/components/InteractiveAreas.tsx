@@ -28,11 +28,13 @@ export default function InteractiveAreas({
 }) {
   const [showBreathing, setShowBreathing] = useState(false)
   const [showMeditation, setShowMeditation] = useState(false)
+  const [interactive, setInteractive] = useState(false)
   const [initialPrompt, setInitialPrompt] = useState<string | undefined>(undefined)
   const [, , toolsTitle, meditationTitle, meditationDescription, meditationButton] = sanctuaryCopy[lang]
 
   /* ── 读取 URL query 中的 AI 上下文（?ai=...），注入 AiCounselor ── */
   useEffect(() => {
+    setInteractive(true)
     try {
       const params = new URLSearchParams(window.location.search)
       const ai = params.get("ai")
@@ -72,6 +74,8 @@ export default function InteractiveAreas({
                 <p className="text-sm text-[#354c42] leading-relaxed max-w-md">{meditationDescription}</p>
               </div>
               <button
+                type="button"
+                disabled={!interactive}
                 onClick={() => setShowMeditation(true)}
                 className="flex-shrink-0 flex items-center gap-2 px-6 py-3 rounded-xl bg-[#e2f2e9] hover:bg-[#d4ebdf] border border-[#9ab8a8] text-[#214b3a] font-medium text-sm transition-all duration-200 hover:shadow-sm hover:shadow-dc-accent/10"
               >
