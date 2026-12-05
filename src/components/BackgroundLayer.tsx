@@ -34,7 +34,7 @@ function SanctuaryBackdrop() {
     <div aria-hidden="true" data-sanctuary-backdrop className="pointer-events-none fixed inset-0 z-0 bg-cover bg-center"
       style={{
         backgroundColor: scene.color,
-        backgroundImage: `linear-gradient(180deg, rgba(9,17,23,.32), rgba(9,17,23,.66)), url("${scene.image}")`,
+        backgroundImage: theme === "forest" ? `linear-gradient(180deg, rgba(9,17,23,.32), rgba(9,17,23,.66)), url("${scene.image}")` : `radial-gradient(ellipse at 75% 0%, ${scene.color} 0%, #0c1720 72%)`,
       }} />
   )
 }
