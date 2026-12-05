@@ -14,7 +14,7 @@ const extraCopy = {
     "看看填写示例，复制或下载文字模板。",
     "七天睡眠日记",
     "下载 CSV，记录上床、起床时间和夜醒次数。",
-    "云端心情日记需验证邮箱；这个预览暂不开放云端记录。"
+    "到正式站使用云端心情日记（需验证邮箱）"
   ],
   "en": [
     "Daily Sleep and Mood Check-in",
@@ -26,7 +26,7 @@ const extraCopy = {
     "See an example, then copy or download the template.",
     "Seven-day sleep diary",
     "Download the CSV to log bedtimes, rise times and night awakenings.",
-    "The cloud mood journal requires email verification and is unavailable in this preview."
+    "Open the cloud mood journal on the live site (email verification required)"
   ],
   "ms": [
     "Catatan Harian Tidur dan Emosi",
@@ -38,7 +38,7 @@ const extraCopy = {
     "Lihat contoh, kemudian salin atau muat turun templat.",
     "Diari tidur tujuh hari",
     "Muat turun CSV untuk mencatat waktu masuk tidur, waktu bangun dan kekerapan terjaga pada waktu malam.",
-    "Jurnal emosi awan memerlukan pengesahan e-mel dan tidak tersedia dalam pratonton ini."
+    "Buka jurnal emosi awan di laman rasmi (perlu pengesahan e-mel)"
   ],
   "ja": [
     "今日の睡眠と気分の記録",
@@ -50,7 +50,7 @@ const extraCopy = {
     "記入例を見て、テンプレートをコピーまたはダウンロードできます。",
     "7日間の睡眠日記",
     "CSVをダウンロードし、就床・起床時刻や夜中に目が覚めた回数を記録できます。",
-    "クラウド版の気分日記にはメールアドレスの確認が必要です。このプレビューでは利用できません。"
+    "公開サイトでクラウド版の気分日記を開く（メールアドレスの確認が必要）"
   ],
   "ko": [
     "오늘의 수면·기분 기록",
@@ -62,7 +62,7 @@ const extraCopy = {
     "예시를 보고 양식을 복사하거나 다운로드하세요.",
     "7일 수면 일기",
     "CSV를 내려받아 잠자리에 든 시각, 일어난 시각과 밤중에 깬 횟수를 적으세요.",
-    "클라우드 감정 일기는 이메일 확인이 필요하며 이 미리보기에서는 사용할 수 없습니다."
+    "정식 사이트에서 클라우드 감정 일기 열기(이메일 확인 필요)"
   ],
   "th": [
     "บันทึกการนอนและอารมณ์ประจำวัน",
@@ -74,7 +74,7 @@ const extraCopy = {
     "ดูตัวอย่าง แล้วคัดลอกหรือดาวน์โหลดแบบบันทึก",
     "บันทึกการนอน 7 วัน",
     "ดาวน์โหลด CSV เพื่อจดเวลาเข้านอน เวลาลุกจากเตียง และจำนวนครั้งที่ตื่นกลางคืน",
-    "บันทึกอารมณ์บนคลาวด์ต้องยืนยันอีเมลและยังใช้ไม่ได้ในหน้าตัวอย่างนี้"
+    "เปิดบันทึกอารมณ์บนคลาวด์ที่เว็บไซต์จริง (ต้องยืนยันอีเมล)"
   ],
   "es": [
     "Registro diario de sueño y ánimo",
@@ -86,7 +86,7 @@ const extraCopy = {
     "Consulta un ejemplo y luego copia o descarga la plantilla.",
     "Diario de sueño de siete días",
     "Descarga el CSV para anotar a qué hora te acuestas, a qué hora te levantas y cuántas veces te despiertas por la noche.",
-    "El diario de emociones en la nube requiere verificar el correo y no está disponible en esta vista previa."
+    "Abrir el diario de emociones en la nube en el sitio oficial (requiere verificar el correo)"
   ]
 } as const satisfies Record<Locale, readonly [string, string, string, string, string, string, string, string, string, string]>
 
@@ -147,7 +147,7 @@ export default function ToolsPage({ params, searchParams }: { params: { lang: Lo
   const locale = params.lang
   const mode = searchParams.tool === "checkin" ? "checkin" : "sleep"
   const [sleepTitle, , sleepHint] = calculatorCopy[locale] ?? calculatorCopy.en
-  const [checkTitle, checkHint, heading, relax, relaxHint, mood, moodHint, sleep, diaryHint, cloudUnavailable] = extraCopy[locale] ?? extraCopy.en
+  const [checkTitle, checkHint, heading, relax, relaxHint, mood, moodHint, sleep, diaryHint, cloudLiveLink] = extraCopy[locale] ?? extraCopy.en
   const cards = [
     { href: `/${locale}/wind-down`, label: relax, hint: relaxHint, Icon: Moon, download: false },
     { href: `/${locale}/library/journaling`, label: mood, hint: moodHint, Icon: BookOpen, download: false },
@@ -175,7 +175,7 @@ export default function ToolsPage({ params, searchParams }: { params: { lang: Lo
             </li>
           })}
         </ul>
-        {process.env.VERCEL_ENV === "preview" && <p data-preview-cloud-note className="mt-4 text-sm text-[#375e4e]">{cloudUnavailable}</p>}
+        {process.env.VERCEL_ENV === "preview" && <p data-preview-cloud-note className="mt-4 text-sm text-[#375e4e]"><a href={`/${locale}/journal`} className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">{cloudLiveLink}</a></p>}
       </section>
     </main>
   )
