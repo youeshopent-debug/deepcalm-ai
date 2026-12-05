@@ -7,13 +7,13 @@ import { X } from "lucide-react"
 import { createPortal } from "react-dom"
 
 const BREATHING_LABELS: Record<string, { title: string; inhale: string; hold: string; exhale: string; done: string }> = {
-  zh: { title: "🧘 4-7-8 呼吸引导", inhale: "吸气 4 秒…", hold: "屏息 7 秒…", exhale: "呼气 8 秒…", done: "✨ 感觉如何？愿这份平静陪你入眠" },
-  en: { title: "🧘 4-7-8 Breathing", inhale: "Inhale 4s…", hold: "Hold 7s…", exhale: "Exhale 8s…", done: "✨ How do you feel? May this calm stay with you" },
-  ms: { title: "🧘 Pernafasan 4-7-8", inhale: "Tarik nafas 4s…", hold: "Tahan 7s…", exhale: "Hembus 8s…", done: "✨ Bagaimana perasaan anda? Semoga ketenangan ini kekal" },
-  ja: { title: "🧘 4-7-8呼吸法", inhale: "息を吸う 4秒…", hold: "止める 7秒…", exhale: "吐く 8秒…", done: "✨ いかがですか？この安らぎが続きますように" },
-  ko: { title: "🧘 4-7-8 호흡법", inhale: "들이마시기 4초…", hold: "멈추기 7초…", exhale: "내쉬기 8초…", done: "✨ 기분이 어떠신가요? 이 평온이 함께하길 바랍니다" },
-  th: { title: "🧘 การหายใจ 4-7-8", inhale: "หายใจเข้า 4วินาที…", hold: "กลั้นหายใจ 7วินาที…", exhale: "หายใจออก 8วินาที…", done: "✨ รู้สึกอย่างไรบ้าง? ขอให้ความสงบนี้อยู่กับคุณ" },
-  es: { title: "🧘 Respiración 4-7-8", inhale: "Inhala 4s…", hold: "Retén 7s…", exhale: "Exhala 8s…", done: "✨ ¿Cómo te sientes? Que esta calma te acompañe" },
+  zh: { title: "🧘 4-7-8 呼吸引导", inhale: "慢慢吸气", hold: "轻轻停一停", exhale: "慢慢呼气", done: "✨ 感觉如何？愿这份平静陪你入眠" },
+  en: { title: "🧘 4-7-8 Breathing", inhale: "Breathe in gently", hold: "Pause gently", exhale: "Breathe out slowly", done: "✨ How do you feel? May this calm stay with you" },
+  ms: { title: "🧘 Pernafasan 4-7-8", inhale: "Tarik nafas perlahan", hold: "Berhenti seketika", exhale: "Hembus nafas perlahan", done: "✨ Bagaimana perasaan anda? Semoga ketenangan ini kekal" },
+  ja: { title: "🧘 4-7-8呼吸法", inhale: "ゆっくり吸う", hold: "そっとひと休み", exhale: "ゆっくり吐く", done: "✨ いかがですか？この安らぎが続きますように" },
+  ko: { title: "🧘 4-7-8 호흡법", inhale: "천천히 들이마시기", hold: "잠깐 멈추기", exhale: "천천히 내쉬기", done: "✨ 기분이 어떠신가요? 이 평온이 함께하길 바랍니다" },
+  th: { title: "🧘 การหายใจ 4-7-8", inhale: "ค่อย ๆ หายใจเข้า", hold: "พักสั้น ๆ", exhale: "ค่อย ๆ หายใจออก", done: "✨ รู้สึกอย่างไรบ้าง? ขอให้ความสงบนี้อยู่กับคุณ" },
+  es: { title: "🧘 Respiración 4-7-8", inhale: "Inhala suavemente", hold: "Haz una pausa breve", exhale: "Exhala despacio", done: "✨ ¿Cómo te sientes? Que esta calma te acompañe" },
 }
 
 const CLOSE_COPY: Record<string, [string, string]> = {
@@ -29,6 +29,11 @@ const CLOSE_COPY: Record<string, [string, string]> = {
 type Phase = "inhale" | "hold" | "exhale" | "done"
 
 const TOTAL_ROUNDS = 3
+const PHASE_MS = { inhale: 4000, hold: 7000, exhale: 8000 } as const
+
+// The approved picture-book storyboard is an atlas. Crop a single frame
+// with CSS so people only see the current action and the art loads once.
+const ATLAS_X = { inhale: "2.92%", hold: "50.19%", exhale: "97.27%", done: "50.19%" } as const
 
 export default function BreathingGuide({ onClose }: { onClose: () => void }) {
   const { locale } = useLanguage()
@@ -41,6 +46,7 @@ export default function BreathingGuide({ onClose }: { onClose: () => void }) {
   const [progress, setProgress] = useState(0)
   const animRef = useRef<number | null>(null)
   const exitRef = useRef<HTMLButtonElement>(null)
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   /** Write breathing state to audioEngine bridge for BackgroundVideo sync */
   const writeBreathingBridge = useCallback((p: Phase, prog: number) => {
@@ -53,6 +59,7 @@ export default function BreathingGuide({ onClose }: { onClose: () => void }) {
     currentPhase: Phase,
     nextPhase: Phase | "nextRound" | "close",
   ) => {
+    setProgress(0)
     const startTime = performance.now()
     const tick = (now: number) => {
       const elapsed = now - startTime
@@ -63,9 +70,9 @@ export default function BreathingGuide({ onClose }: { onClose: () => void }) {
         if (nextPhase === "close") {
           setPhase("done")
           writeBreathingBridge("done", 1)
-          setTimeout(() => {
+          closeTimer.current = setTimeout(() => {
             setVisible(false)
-            setTimeout(onClose, 400)
+            closeTimer.current = setTimeout(onClose, 400)
           }, 2500)
           return
         }
@@ -83,11 +90,11 @@ export default function BreathingGuide({ onClose }: { onClose: () => void }) {
   }, [onClose, writeBreathingBridge])
 
   useEffect(() => {
-    if (phase === "inhale") startTimer(4000, "inhale", "hold")
-    else if (phase === "hold") startTimer(7000, "hold", "exhale")
+    if (phase === "inhale") startTimer(PHASE_MS.inhale, "inhale", "hold")
+    else if (phase === "hold") startTimer(PHASE_MS.hold, "hold", "exhale")
     else if (phase === "exhale") {
-      if (round >= TOTAL_ROUNDS) startTimer(8000, "exhale", "close")
-      else startTimer(8000, "exhale", "nextRound")
+      if (round >= TOTAL_ROUNDS) startTimer(PHASE_MS.exhale, "exhale", "close")
+      else startTimer(PHASE_MS.exhale, "exhale", "nextRound")
     }
     return () => {
       if (animRef.current) cancelAnimationFrame(animRef.current)
@@ -97,6 +104,7 @@ export default function BreathingGuide({ onClose }: { onClose: () => void }) {
   /** Clean up bridge on unmount */
   useEffect(() => {
     return () => {
+      if (closeTimer.current) clearTimeout(closeTimer.current)
       audioEngine.breathingPhase = null
       audioEngine.breathingProgress = 0
     }
@@ -106,8 +114,9 @@ export default function BreathingGuide({ onClose }: { onClose: () => void }) {
     if (animRef.current) cancelAnimationFrame(animRef.current)
     audioEngine.breathingPhase = null
     audioEngine.breathingProgress = 0
+    if (closeTimer.current) clearTimeout(closeTimer.current)
     setVisible(false)
-    setTimeout(onClose, 400)
+    closeTimer.current = setTimeout(onClose, 400)
   }, [onClose])
 
   useEffect(() => {
@@ -131,112 +140,51 @@ export default function BreathingGuide({ onClose }: { onClose: () => void }) {
   }, [handleManualClose])
 
 
-  const orbScale =
-    phase === "inhale" ? 1 + progress * 0.18 :
-    phase === "hold" ? 1.18 :
-    phase === "exhale" ? 1.18 - progress * 0.35 :
-    1
-
-  const orbOpacity =
-    phase === "inhale" ? 0.7 + progress * 0.25 :
-    phase === "hold" ? 0.95 :
-    phase === "exhale" ? 0.95 - progress * 0.35 :
-    0.6
+  const remaining = phase === "done" ? 0 : Math.max(1, Math.ceil((1 - progress) * PHASE_MS[phase] / 1000))
+  const countdown = new Intl.NumberFormat(locale, { style: "unit", unit: "second", unitDisplay: "short" }).format(remaining)
 
   return createPortal(
     <div
       role="dialog"
       aria-modal="true"
       aria-label={labels.title}
-      className={`fixed inset-0 z-[10000] flex items-center justify-center transition-opacity duration-500 ${
-        visible ? "opacity-100" : "opacity-0 pointer-events-none"
-      }`}
+      className={`fixed inset-0 z-[10000] overflow-y-auto bg-[#102720] motion-safe:transition-opacity motion-safe:duration-300 ${visible ? "opacity-100" : "pointer-events-none opacity-0"}`}
     >
-      {/* Backdrop */}
-      <div className="absolute inset-0 bg-[#132723]/95 backdrop-blur-xl" onClick={handleManualClose} />
-
-      {/* Close button */}
       <button
         ref={exitRef}
+        type="button"
         onClick={handleManualClose}
-        className="absolute top-6 right-6 z-10 p-2 rounded-full border border-[#91b9ab] bg-[#203b33] text-[#f4faf6] hover:bg-[#25443a] transition-all"
+        className="absolute right-4 top-4 z-10 grid size-11 place-items-center rounded-full border border-[#8fb1a0] bg-[#203b33] text-[#f4faf6] hover:bg-[#2a4b3e] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#c9ead6] sm:right-6 sm:top-6"
         aria-label={closeLabel}
       >
-        <X className="w-5 h-5" />
+        <X aria-hidden="true" className="size-5" />
       </button>
-
-      {/* Content */}
-      <div className="relative z-10 flex flex-col items-center justify-center px-6 max-w-sm w-full">
-        {/* Phase indicator text */}
-        <p className="text-[#c2f4df] text-xs uppercase tracking-[0.15em] mb-8 font-medium">
-          {phase === "done" ? "" : `${round} / ${TOTAL_ROUNDS}`}
+      <div className="mx-auto flex min-h-full max-w-xl flex-col items-center justify-center px-5 pb-5 pt-14 text-center">
+        <p className="mb-3 text-xs font-semibold tracking-widest text-[#bce4cd]" aria-hidden="true">
+          {new Intl.NumberFormat(locale).format(round)} / {new Intl.NumberFormat(locale).format(TOTAL_ROUNDS)}
         </p>
-
-        {/* Breathing orb */}
         <div
-          className="relative flex items-center justify-center mb-10"
+          data-breathing-phase={phase}
+          aria-hidden="true"
+          className="aspect-[474/594] w-[min(66vw,31dvh,270px)] max-w-full overflow-hidden rounded-xl border border-[#9db496] bg-[#20372e] bg-no-repeat shadow-[0_12px_40px_rgba(1,18,12,0.38)]"
           style={{
-            width: "min(60vw, 280px)",
-            height: "min(60vw, 280px)",
+            backgroundImage: "url('/images/breathing/moonlit-fox.webp')",
+            backgroundSize: "324.05% auto",
+            backgroundPosition: `${ATLAS_X[phase]} 40.47%`,
           }}
-        >
-          {/* Glow ring */}
-          <div
-            className="absolute inset-0 rounded-full transition-all duration-75"
-            style={{
-              background: `radial-gradient(circle, rgba(126,184,255,${(orbOpacity - 0.3) * 0.15}) 0%, transparent 70%)`,
-              transform: `scale(${orbScale * 1.15})`,
-            }}
-          />
-          {/* Core orb */}
-          <div
-            className="absolute inset-[15%] rounded-full transition-all duration-75"
-            style={{
-              background: `radial-gradient(circle at 35% 35%, rgba(126,184,255,${orbOpacity * 0.5}), rgba(126,184,255,${orbOpacity * 0.15}) 60%, transparent)`,
-              transform: `scale(${orbScale})`,
-              boxShadow: phase !== "exhale"
-                ? `0 0 ${40 * orbScale}px rgba(126,184,255,${orbOpacity * 0.15})`
-                : "none",
-            }}
-          />
-          {/* Center dot */}
-          <div
-            className="absolute rounded-full bg-dc-accent/30 transition-all duration-75"
-            style={{
-              width: `${6 * orbScale}px`,
-              height: `${6 * orbScale}px`,
-              opacity: orbOpacity * 0.6,
-            }}
-          />
-
-          {/* Phase label centered */}
-          <span
-            className="absolute inset-0 flex items-center justify-center text-sm font-medium transition-opacity duration-300"
-            style={{ color: "rgba(232,237,245,0.85)", opacity: phase === "done" ? 0 : 1 }}
-          >
-            {phase === "inhale" ? labels.inhale : phase === "hold" ? labels.hold : labels.exhale}
-          </span>
-        </div>
-
-        {/* Progress bar */}
-        <div className="w-full max-w-[200px] h-1 bg-dc-surface/40 rounded-full overflow-hidden mb-6">
-          <div
-            className="h-full bg-dc-accent/60 rounded-full transition-all duration-75"
-            style={{ width: `${progress * 100}%` }}
-          />
-        </div>
-
-        {/* Done message */}
-        {phase === "done" && (
-          <p className="text-center text-[#f4faf6] text-sm leading-relaxed animate-fade-in-glow">
-            {labels.done}
-          </p>
-        )}
-
-        {/* Hint */}
-        <p className="mt-10 text-[#d6e8df] text-[10px] tracking-wide">
-          {closeHint}
+        />
+        <p className="mt-4 text-lg font-semibold text-[#f4faf6] sm:text-2xl" aria-live="polite">
+          {phase === "done" ? labels.done : labels[phase]}
         </p>
+        {phase !== "done" && (
+          <>
+            <p data-breathing-countdown aria-hidden="true" className="mt-1 text-3xl font-light tabular-nums text-[#f2dcab]">{countdown}</p>
+            <div className="mt-3 h-1 w-full max-w-[15rem] overflow-hidden rounded-full bg-[#395649]" aria-hidden="true">
+              <div className="h-full origin-left rounded-full bg-[#bce4cd]" style={{ transform: `scaleX(${progress})` }} />
+            </div>
+          </>
+        )}
+        <p className="mt-4 text-xs leading-relaxed text-[#d7e6dd] sm:text-sm">{closeHint}</p>
       </div>
     </div>,
     document.body
