@@ -29,12 +29,18 @@ export default function BackgroundLayer() {
 
 function SanctuaryBackdrop() {
   const { theme } = useTheme()
+  // Only the forest retains the original motion. BackgroundVideo keeps the
+  // forest photo when motion is reduced or the muted clip cannot be loaded.
+  if (theme === "forest") {
+    return <BackgroundVideo theme="forest" overlayOpacity={0.5} />
+  }
+
   const scene = sanctuaryScenes[theme]
   return (
     <div aria-hidden="true" data-sanctuary-backdrop className="pointer-events-none fixed inset-0 z-0 bg-cover bg-center"
       style={{
         backgroundColor: scene.color,
-        backgroundImage: theme === "forest" ? `linear-gradient(180deg, rgba(9,17,23,.32), rgba(9,17,23,.66)), url("${scene.image}")` : `radial-gradient(ellipse at 75% 0%, ${scene.color} 0%, #0c1720 72%)`,
+        backgroundImage: `radial-gradient(ellipse at 75% 0%, ${scene.color} 0%, #0c1720 72%)`,
       }} />
   )
 }
