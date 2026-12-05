@@ -32,27 +32,6 @@ export default function ThemeSwitcher() {
   const [open, setOpen] = useState(false)
   const panelRef = useRef<HTMLDivElement>(null)
   const btnRef = useRef<HTMLButtonElement>(null)
-  const audioLoadedRef = useRef(false)
-
-  useEffect(() => {
-    Promise.all([
-      audioEngine.loadAudioBuffer('birds', '/audio/birds-nature.mp3'),
-      audioEngine.loadAudioBuffer('rain', '/audio/rain-nature.mp3'),
-      audioEngine.loadAudioBuffer('wind', '/audio/wind-nature.mp3'),
-      audioEngine.loadAudioBuffer('fire', '/audio/fire-nature.mp3'),
-      audioEngine.loadAudioBuffer('stream', '/audio/stream-nature.mp3'),
-      audioEngine.loadAudioBuffer('insects', '/audio/insects-nature.mp3'),
-    ]).then(() => {
-      audioLoadedRef.current = true
-      audioEngine.applyThemeAudio(theme)
-    })
-  }, []) // eslint-disable-line react-hooks/exhaustive-deps
-
-  useEffect(() => {
-    if (!audioLoadedRef.current) return
-    audioEngine.applyThemeAudio(theme)
-  }, [theme])
-
   useEffect(() => {
     function handleClick(e: MouseEvent) {
       if (

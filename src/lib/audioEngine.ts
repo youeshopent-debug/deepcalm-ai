@@ -36,8 +36,9 @@ export class AudioEngine {
   private _volume = 0.12
   private binauralOscillators: { left: OscillatorNode; right: OscillatorNode; panner: StereoPannerNode } | null = null
   private activeBinaural: BinauralType | null = null
-  private pendingAudioData = new Map<ChannelId, ArrayBuffer>()
-  private decodingPending = false
+  private requestedChannels = new Set<ChannelId>()
+  private loads = new Map<ChannelId, Promise<void>>()
+  private listeners = new Set<() => void>()
   private channelBuffers = new Map<ChannelId, AudioBuffer>()
   private bufferSources = new Map<ChannelId, AudioBufferSourceNode>()
 
@@ -58,49 +59,59 @@ export class AudioEngine {
       this.masterGain.connect(this.ctx.destination)
     }
     if (this.ctx.state === 'suspended') this.ctx.resume()
-    void this.decodePendingAudioData()
   }
 
   setExtension(ext: AudioExtension) { this.extension = ext }
 
   isActive(channel: ChannelId): boolean { return this.activeChannels.has(channel) }
 
+  isRequested(channel: ChannelId): boolean { return this.requestedChannels.has(channel) }
+
+  subscribe(listener: () => void) {
+    this.listeners.add(listener)
+    return () => { this.listeners.delete(listener) }
+  }
+
+  private notify() { this.listeners.forEach(listener => listener()) }
+
   toggleChannel(channel: ChannelId, active: boolean) {
     if (!this.ctx || !this.masterGain) return
-    if (active && !this.activeChannels.has(channel)) this.startChannel(channel)
-    else if (!active && this.activeChannels.has(channel)) this.stopChannel(channel)
-  }
-
-  private async decodePendingAudioData(): Promise<void> {
-    if (!this.ctx) return
-    if (this.decodingPending) return
-    if (this.pendingAudioData.size === 0) return
-    this.decodingPending = true
-    const entries = Array.from(this.pendingAudioData.entries())
-    for (const [channel, arrayBuf] of entries) {
-      try {
-        const audioBuf = await this.ctx.decodeAudioData(arrayBuf.slice(0))
-        this.channelBuffers.set(channel, audioBuf)
-        this.pendingAudioData.delete(channel)
-      } catch {}
+    if (!active) {
+      this.requestedChannels.delete(channel)
+      if (this.activeChannels.has(channel)) this.stopChannel(channel)
+      this.notify()
+      return
     }
-    this.decodingPending = false
-  }
-
-  async loadAudioBuffer(channel: ChannelId, url: string): Promise<void> {
-    try {
-      const res = await fetch(url)
-      if (!res.ok) throw new Error(`HTTP ${res.status}`)
-      const arrayBuf = await res.arrayBuffer()
-      if (!this.ctx) {
-        this.pendingAudioData.set(channel, arrayBuf)
-        return
+    if (this.requestedChannels.has(channel)) return
+    this.requestedChannels.add(channel)
+    this.notify()
+    // Recheck intent after loading: a stop click or a new theme may have won.
+    void this.ensureBuffer(channel).then(() => {
+      if (this.requestedChannels.has(channel) && !this.activeChannels.has(channel) && !this.activeBinaural) {
+        this.startChannel(channel)
       }
-      const audioBuf = await this.ctx.decodeAudioData(arrayBuf)
-      this.channelBuffers.set(channel, audioBuf)
-    } catch (e) {
-      console.warn(`[AudioEngine] failed to load ${url}:`, e)
-    }
+      this.notify()
+    })
+  }
+
+  private ensureBuffer(channel: ChannelId): Promise<void> {
+    if (this.channelBuffers.has(channel)) return Promise.resolve()
+    const pending = this.loads.get(channel)
+    if (pending) return pending
+    const load = (async () => {
+      try {
+        const ctx = this.ctx
+        if (!ctx) return
+        const res = await fetch(`/audio/${channel}-nature.mp3`)
+        if (!res.ok) throw new Error(`HTTP ${res.status}`)
+        this.channelBuffers.set(channel, await ctx.decodeAudioData(await res.arrayBuffer()))
+      } catch (e) {
+        // The existing synthesizer can still play if the recorded sound is unavailable.
+        console.warn(`[AudioEngine] Could not load the ${channel} sound; using fallback.`, e)
+      }
+    })().finally(() => this.loads.delete(channel))
+    this.loads.set(channel, load)
+    return load
   }
 
   private startChannel(channel: ChannelId) {
@@ -125,7 +136,7 @@ export class AudioEngine {
       gainNode.gain.linearRampToValueAtTime(0, now + 2)
       setTimeout(() => {
         gainNode.disconnect()
-        this.channelGains.delete(channel)
+        if (this.channelGains.get(channel) === gainNode) this.channelGains.delete(channel)
       }, 2100)
     }
     this.stopBufferSource(channel)
@@ -533,13 +544,13 @@ export class AudioEngine {
   }
 
   applyThemeAudio(theme: string) {
-    if (!this.ctx) return
+    if (!this.ctx || this.activeBinaural) return
     const cfg = this.themeAudioMap[theme] || this.themeAudioMap.deepcalm
     cfg.on.forEach(id => {
-      if (!this.activeChannels.has(id)) this.toggleChannel(id, true)
+      if (!this.requestedChannels.has(id)) this.toggleChannel(id, true)
     })
     cfg.off.forEach(id => {
-      if (this.activeChannels.has(id)) this.toggleChannel(id, false)
+      if (this.requestedChannels.has(id)) this.toggleChannel(id, false)
     })
   }
 
@@ -603,9 +614,7 @@ export class AudioEngine {
     if (!cfg) return
 
     // Mute all ambient channels when entering binaural mode
-    this.activeChannels.forEach((ch) => {
-      if (this.activeChannels.has(ch)) this.toggleChannel(ch, false)
-    })
+    for (const ch of [...this.requestedChannels]) this.toggleChannel(ch, false)
 
     try {
       const leftOsc = this.ctx.createOscillator()

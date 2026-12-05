@@ -8,6 +8,7 @@ import { ArrowRight, BedDouble, BookOpen, MessageCircleHeart } from "lucide-reac
 import { useLanguage } from "@/context/LanguageContext"
 import BreathingGuide from "./BreathingGuide"
 import { homeCopy } from "@/lib/home-copy"
+import { windDownCopy } from "@/lib/wind-down-copy"
 
 export default function ShortHome({ journalAvailable }: { journalAvailable?: boolean }) {
   const { locale } = useLanguage()
@@ -45,6 +46,7 @@ export default function ShortHome({ journalAvailable }: { journalAvailable?: boo
           {relax}<ArrowRight aria-hidden="true" className="size-5 shrink-0" />
         </button>
         <p className="mt-3 max-w-full text-xs leading-normal text-[#c2d6cb]">{note}</p>
+        <Link className={`mt-2 rounded-sm text-sm text-[#d8eddf] underline underline-offset-4 ${focus}`} href={`/${locale}/wind-down`}>{(windDownCopy[locale] ?? windDownCopy.en)[5]}</Link>
       </section>
       <section className="mt-4 rounded-2xl border border-[#537263] bg-[#13251c] p-4 text-[#edf7f1] sm:p-6">
         <h2 className="text-lg font-semibold">{section}</h2>

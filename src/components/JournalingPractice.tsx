@@ -63,7 +63,7 @@ export default function JournalingPractice({ locale, title, description, content
           {references[0] && <a href={references[0]} className="underline underline-offset-4">{paper} (PubMed)</a>}
         </section>
         <div className="mt-4 space-y-2">{content.faqItems.map(item => <details key={item.q} className="rounded-xl border border-[#bacfc3] bg-white p-3 text-sm leading-relaxed"><summary className="cursor-pointer font-semibold">{item.q}</summary><p className="mt-2 text-[#36584a]">{item.a}</p></details>)}</div>
-        <Link href={`/${locale}`} className="mt-6 inline-flex items-center gap-2 font-semibold text-[#224d3a] underline underline-offset-4">{unwind}<ArrowRight aria-hidden="true" className="size-4" /></Link>
+        <Link href={`/${locale}/wind-down`} className="mt-6 inline-flex items-center gap-2 font-semibold text-[#224d3a] underline underline-offset-4">{unwind}<ArrowRight aria-hidden="true" className="size-4" /></Link>
       </article>
     </main>
   )

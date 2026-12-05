@@ -1,7 +1,6 @@
 "use client"
 
 import { useLanguage } from "@/context/LanguageContext";
-import { useTheme } from "@/context/ThemeContext";
 import { audioEngine, type ChannelId, type BinauralType } from "@/lib/audioEngine";
 import { Music, Volume2, Headphones } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
@@ -16,24 +15,33 @@ const TRACKS: { id: ChannelId; label: string; emoji: string }[] = [
 ]
 
 const BINAURAL_TYPES: { type: BinauralType; label: string; emoji: string; description: string }[] = [
-  { type: 'delta',  label: 'Delta',  emoji: '🧠', description: 'Deep Sleep 3Hz' },
-  { type: 'theta',  label: 'Theta',  emoji: '🧘', description: 'Meditation 6Hz' },
-  { type: 'alpha',  label: 'Alpha',  emoji: '🌊', description: 'Relaxation 10Hz' },
-  { type: 'beta',   label: 'Beta',   emoji: '⚡',  description: 'Alertness 18Hz' },
-  { type: 'gamma',  label: 'Gamma',  emoji: '💎',  description: 'Peak Cognition 40Hz' },
+  { type: 'delta',  label: 'Delta',  emoji: '🧠', description: '3 Hz' },
+  { type: 'theta',  label: 'Theta',  emoji: '🧘', description: '6 Hz' },
+  { type: 'alpha',  label: 'Alpha',  emoji: '🌊', description: '10 Hz' },
+  { type: 'beta',   label: 'Beta',   emoji: '⚡',  description: '18 Hz' },
+  { type: 'gamma',  label: 'Gamma',  emoji: '💎',  description: '40 Hz' },
 ]
+
+const trayCopy: Record<string, [string, string, string, string, string, string, string[]]> = {
+  zh: ["环境音", "播放中", "3D 音效", "音量", "双耳节拍", "已开启", ["雨声", "风声", "流水", "鸟鸣", "炉火", "虫鸣"]],
+  en: ["Ambient", "Playing", "3D sound", "Volume", "Binaural beats", "On", ["Rain", "Wind", "Stream", "Birds", "Fire", "Insects"]],
+  ms: ["Bunyi latar", "Sedang dimainkan", "Bunyi 3D", "Kelantangan", "Rentak binaural", "Aktif", ["Hujan", "Angin", "Aliran air", "Burung", "Api", "Serangga"]],
+  ja: ["環境音", "再生中", "3Dサウンド", "音量", "バイノーラルビート", "再生中", ["雨", "風", "小川", "鳥", "焚き火", "虫"]],
+  ko: ["환경음", "재생 중", "3D 사운드", "음량", "바이노럴 비트", "켜짐", ["비", "바람", "시냇물", "새", "모닥불", "풀벌레"]],
+  th: ["เสียงบรรยากาศ", "กำลังเล่น", "เสียง 3 มิติ", "ระดับเสียง", "บีนอรัลบีต", "เปิด", ["ฝน", "ลม", "ลำธาร", "นก", "กองไฟ", "แมลง"]],
+  es: ["Sonido ambiente", "Reproduciendo", "Sonido 3D", "Volumen", "Pulsos binaurales", "Activo", ["Lluvia", "Viento", "Arroyo", "Pájaros", "Fuego", "Insectos"]],
+}
 
 export default function AudioFloatingTray() {
   const [expanded, setExpanded] = useState(false)
   const [channelStates, setChannelStates] = useState<Record<ChannelId, boolean>>(
     { rain: false, wind: false, fire: false, stream: false, birds: false, insects: false }
   )
+  const [loading, setLoading] = useState<ChannelId[]>([])
   const [binauralMode, setBinauralMode] = useState(false)
   const [activeBinauralType, setActiveBinauralType] = useState<BinauralType | null>(null)
   const [masterVolume, setMasterVolume] = useState(audioEngine.volume)
   const trayRef = useRef<HTMLDivElement>(null)
-  const hasInitRef = useRef(false)
-  const { theme } = useTheme()
   const { locale } = useLanguage()
 
   useEffect(() => {
@@ -47,36 +55,18 @@ export default function AudioFloatingTray() {
   }, [])
 
   useEffect(() => {
-    Promise.all([
-      audioEngine.loadAudioBuffer('birds', '/audio/birds-nature.mp3'),
-      audioEngine.loadAudioBuffer('rain', '/audio/rain-nature.mp3'),
-      audioEngine.loadAudioBuffer('wind', '/audio/wind-nature.mp3'),
-      audioEngine.loadAudioBuffer('fire', '/audio/fire-nature.mp3'),
-      audioEngine.loadAudioBuffer('stream', '/audio/stream-nature.mp3'),
-      audioEngine.loadAudioBuffer('insects', '/audio/insects-nature.mp3'),
-    ]).then(() => {
-      hasInitRef.current = true
-      audioEngine.applyThemeAudio(theme)
-    })
+    const sync = () => {
+      const ids = TRACKS.map(track => track.id)
+      setChannelStates(Object.fromEntries(ids.map(id => [id, audioEngine.isActive(id)])) as Record<ChannelId, boolean>)
+      setLoading(ids.filter(id => audioEngine.isRequested(id) && !audioEngine.isActive(id)))
+    }
+    sync()
+    return audioEngine.subscribe(sync)
   }, [])
 
-  useEffect(() => {
-    if (!hasInitRef.current) return
-    audioEngine.applyThemeAudio(theme)
-    setChannelStates({
-      rain: audioEngine.isActive('rain'),
-      wind: audioEngine.isActive('wind'),
-      fire: audioEngine.isActive('fire'),
-      stream: audioEngine.isActive('stream'),
-      birds: audioEngine.isActive('birds'),
-      insects: audioEngine.isActive('insects'),
-    })
-  }, [theme])
-
   const isAnyPlaying = Object.values(channelStates).some((v) => v)
-  const label = locale === "zh"
-    ? binauralMode ? "3D 音效" : isAnyPlaying ? "播放中" : "环境音"
-    : binauralMode ? "3D Sound" : isAnyPlaying ? "Playing" : "Ambient"
+  const [ambient, playing, spatial, volumeLabel, binaural, onLabel, trackNames] = trayCopy[locale] ?? trayCopy.en
+  const label = binauralMode ? spatial : isAnyPlaying ? playing : ambient
 
   function handleChannelToggle(id: ChannelId) {
     audioEngine.init()
@@ -86,8 +76,7 @@ export default function AudioFloatingTray() {
       setBinauralMode(false)
       setActiveBinauralType(null)
     }
-    const next = !channelStates[id]
-    setChannelStates((prev) => ({ ...prev, [id]: next }))
+    const next = !audioEngine.isRequested(id)
     audioEngine.toggleChannel(id, next)
   }
 
@@ -140,10 +129,10 @@ export default function AudioFloatingTray() {
       {expanded && (
         <div className="absolute bottom-full left-0 mb-2 w-64 max-w-[calc(100vw-1.5rem)] max-h-[min(70dvh,32rem)] overflow-y-auto p-4 bg-[#132723] border border-[#91b9ab] rounded-xl shadow-2xl">
           <div className="flex items-center justify-between mb-3">
-            <p className="text-xs text-[#d6e8df]">Ambient Sound</p>
+            <p className="text-xs text-[#d6e8df]">{ambient}</p>
             <input
               type="range"
-              aria-label={locale === "zh" ? "音量" : "Volume"}
+              aria-label={volumeLabel}
               min={0}
               max={1}
               step={0.01}
@@ -153,9 +142,11 @@ export default function AudioFloatingTray() {
             />
           </div>
           <div className="space-y-1">
-            {TRACKS.map((track) => (
+            {TRACKS.map((track, i) => (
               <button
                 key={track.id}
+                aria-pressed={channelStates[track.id]}
+                aria-busy={loading.includes(track.id)}
                 onClick={() => handleChannelToggle(track.id)}
                 className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg transition-all ${
                   channelStates[track.id]
@@ -164,9 +155,10 @@ export default function AudioFloatingTray() {
                 }`}
               >
                 <span className="text-base w-6 text-center">{track.emoji}</span>
-                <span className="text-xs font-medium">{track.label}</span>
+                <span className="text-xs font-medium">{trackNames[i]}</span>
+                {loading.includes(track.id) && <span aria-hidden="true" className="ml-auto size-3 animate-spin rounded-full border-2 border-current border-r-transparent" />}
                 {channelStates[track.id] && (
-                  <span className="ml-auto text-[10px] text-[#c2f4df]">ON</span>
+                  <span className="ml-auto text-[10px] text-[#c2f4df]">{onLabel}</span>
                 )}
               </button>
             ))}
@@ -177,11 +169,12 @@ export default function AudioFloatingTray() {
 
           {/* Binaural Section */}
           <div>
-            <p className="text-xs text-[#d6e8df] mb-2">3D Sound · Binaural Beats</p>
+            <p className="text-xs text-[#d6e8df] mb-2">{binaural}</p>
             <div className="space-y-1">
               {BINAURAL_TYPES.map((item) => (
                 <button
                   key={item.type}
+                  aria-pressed={activeBinauralType === item.type}
                   onClick={() => handleBinauralToggle(item.type)}
                   className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg transition-all ${
                     activeBinauralType === item.type
@@ -193,7 +186,7 @@ export default function AudioFloatingTray() {
                   <span className="text-xs font-medium">{item.label}</span>
                   <span className="ml-auto text-[10px] text-[#d6e8df]">{item.description}</span>
                   {activeBinauralType === item.type && (
-                    <span className="text-[10px] text-[#ead9ff]">ON</span>
+                    <span className="text-[10px] text-[#ead9ff]">{onLabel}</span>
                   )}
                 </button>
               ))}

@@ -4,6 +4,7 @@ import { useLanguage } from "@/context/LanguageContext"
 import { audioEngine } from "@/lib/audioEngine"
 import { useEffect, useState, useCallback, useRef } from "react"
 import { X } from "lucide-react"
+import { createPortal } from "react-dom"
 
 const BREATHING_LABELS: Record<string, { title: string; inhale: string; hold: string; exhale: string; done: string }> = {
   zh: { title: "🧘 4-7-8 呼吸引导", inhale: "吸气 4 秒…", hold: "屏息 7 秒…", exhale: "呼气 8 秒…", done: "✨ 感觉如何？愿这份平静陪你入眠" },
@@ -39,6 +40,7 @@ export default function BreathingGuide({ onClose }: { onClose: () => void }) {
   const [visible, setVisible] = useState(true)
   const [progress, setProgress] = useState(0)
   const animRef = useRef<number | null>(null)
+  const exitRef = useRef<HTMLButtonElement>(null)
 
   /** Write breathing state to audioEngine bridge for BackgroundVideo sync */
   const writeBreathingBridge = useCallback((p: Phase, prog: number) => {
@@ -100,13 +102,34 @@ export default function BreathingGuide({ onClose }: { onClose: () => void }) {
     }
   }, [])
 
-  const handleManualClose = () => {
+  const handleManualClose = useCallback(() => {
     if (animRef.current) cancelAnimationFrame(animRef.current)
     audioEngine.breathingPhase = null
     audioEngine.breathingProgress = 0
     setVisible(false)
     setTimeout(onClose, 400)
-  }
+  }, [onClose])
+
+  useEffect(() => {
+    const previous = document.activeElement
+    exitRef.current?.focus()
+    function onKey(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        event.preventDefault()
+        handleManualClose()
+      } else if (event.key === "Tab") {
+        // This dialog has a single interactive control.
+        event.preventDefault()
+        exitRef.current?.focus()
+      }
+    }
+    document.addEventListener("keydown", onKey)
+    return () => {
+      document.removeEventListener("keydown", onKey)
+      if (previous instanceof HTMLElement && previous.isConnected) previous.focus()
+    }
+  }, [handleManualClose])
+
 
   const orbScale =
     phase === "inhale" ? 1 + progress * 0.18 :
@@ -120,12 +143,12 @@ export default function BreathingGuide({ onClose }: { onClose: () => void }) {
     phase === "exhale" ? 0.95 - progress * 0.35 :
     0.6
 
-  return (
+  return createPortal(
     <div
       role="dialog"
       aria-modal="true"
       aria-label={labels.title}
-      className={`fixed inset-0 z-[999] flex items-center justify-center transition-opacity duration-500 ${
+      className={`fixed inset-0 z-[10000] flex items-center justify-center transition-opacity duration-500 ${
         visible ? "opacity-100" : "opacity-0 pointer-events-none"
       }`}
     >
@@ -134,6 +157,7 @@ export default function BreathingGuide({ onClose }: { onClose: () => void }) {
 
       {/* Close button */}
       <button
+        ref={exitRef}
         onClick={handleManualClose}
         className="absolute top-6 right-6 z-10 p-2 rounded-full border border-[#91b9ab] bg-[#203b33] text-[#f4faf6] hover:bg-[#25443a] transition-all"
         aria-label={closeLabel}
@@ -214,6 +238,7 @@ export default function BreathingGuide({ onClose }: { onClose: () => void }) {
           {closeHint}
         </p>
       </div>
-    </div>
+    </div>,
+    document.body
   )
 }
