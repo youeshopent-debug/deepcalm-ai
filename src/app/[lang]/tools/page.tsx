@@ -22,7 +22,7 @@ export function generateMetadata({ params }: { params: { lang: Locale } }) {
 export default function ToolsPage({ params, searchParams }: { params: { lang: Locale }; searchParams: { tool?: string } }) {
   const isChineseCalculator = params.lang === "zh" && searchParams.tool !== "checkin"
   return (
-    <main className="relative z-10 pb-8 pt-20">
+    <main className="relative z-10 bg-[#f2f7f3] pb-8 pt-20 [[data-cookie-notice]+&]:pt-1">
       {isChineseCalculator ? (
         <header className="mx-auto max-w-6xl px-4 pt-3 sm:px-6">
           <h1 className="max-w-2xl text-balance text-[1.55rem] font-bold leading-tight text-[#17352a] sm:text-3xl">{ZH_TOOLS_TITLE}</h1>

@@ -30,7 +30,7 @@ export default function JournalingPractice({ locale, title, description, content
     return groups
   }, []).filter(x => x.body.length)
   return (
-    <main className="relative z-10 bg-[#f2f7f3] px-5 pb-14 pt-20 text-[#17352a] sm:px-8">
+    <main className="relative z-10 bg-[#f2f7f3] px-5 pb-14 pt-20 [[data-cookie-notice]+&]:pt-3 text-[#17352a] sm:px-8">
       <article className="mx-auto max-w-3xl break-words [overflow-wrap:anywhere]">
         <p className="flex flex-wrap items-center gap-x-3 text-sm text-[#375e4e]"><BookOpen aria-hidden="true" className="size-4" /><Link href={`/${locale}/library`} className="underline underline-offset-4">{library}</Link><span aria-hidden="true">/</span>{practice}</p>
         <header className="mb-6 mt-4">
