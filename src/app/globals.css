@@ -675,3 +675,10 @@ body {
     animation: none;
   }
 }
+
+
+/* The inline cookie panel already clears the fixed header. Do not repeat
+   the header's vertical spacing on the home hero on a visitor's first load. */
+[data-cookie-notice] + main.short-home {
+  padding-top: 1rem;
+}

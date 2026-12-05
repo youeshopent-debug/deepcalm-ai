@@ -4,6 +4,7 @@ import { Menu, Moon, X } from "lucide-react";
 import { Suspense, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useLanguage } from "@/context/LanguageContext";
+import { navigationCopy } from "@/lib/navigation-copy";
 import GlobeLangSwitcher from "./GlobeLangSwitcher";
 
 export default function Header() {
@@ -25,12 +26,13 @@ export default function Header() {
     setMobileOpen(false)
   }, [locale])
 
+  const copy = navigationCopy[locale]
   const navItems = [
-    { href: `/${locale}`, label: tt("nav.home") },
+    { href: `/${locale}`, label: copy.home },
     { href: `/${locale}/guide`, label: tt("nav.guide") },
     { href: `/${locale}/about`, label: tt("nav.about") },
-    { href: `/${locale}/privacy`, label: tt("nav.privacy") },
-    { href: `/${locale}/terms`, label: tt("nav.terms") },
+    { href: `/${locale}/privacy`, label: copy.privacy },
+    { href: `/${locale}/terms`, label: copy.terms },
   ]
 
   return (
@@ -65,7 +67,7 @@ export default function Header() {
               <button
                 onClick={() => setMobileOpen(!mobileOpen)}
                 className="flex items-center justify-center w-9 h-9 rounded-lg text-[#d6e8df] hover:text-white hover:bg-white/10 transition-colors"
-                aria-label={mobileOpen ? "Close menu" : "Open menu"}
+                aria-label={mobileOpen ? copy.closeMenu : copy.openMenu}
                 aria-expanded={mobileOpen}
                 aria-controls="mobile-nav-menu"
               >

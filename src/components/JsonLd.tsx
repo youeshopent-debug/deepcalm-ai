@@ -48,44 +48,8 @@ export function OrganizationJsonLd() {
     name: "DeepCalm AI",
     url: BASE,
     description: "AI-powered emotional support and mental wellness platform. Evidence-based sleep guidance, anxiety management, and emotional fitness through cognitive science and AI technology.",
-    foundingDate: "2025",
-    founder: {
-      "@type": "Person",
-      "@id": `${BASE}#person`,
-      name: "DeepCalm AI Health Team",
-    },
-    sameAs: [
-      "https://github.com/deepcalm-ai",
-      "https://twitter.com/deepcalm_ai",
-      "https://www.linkedin.com/company/deepcalm-ai",
-      "https://www.instagram.com/deepcalm.ai",
-      "https://www.facebook.com/deepcalm.ai",
-      "https://www.youtube.com/@deepcalm-ai",
-      "https://medium.com/@deepcalm-ai",
-    ],
     knowsAbout: ["Sleep Science", "Anxiety Management", "Emotional Health", "Cognitive Behavioral Therapy", "Neuroscience", "Mindfulness"],
     areaServed: "Worldwide",
-  }
-  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(json) }} />
-}
-
-export function PersonJsonLd() {
-  const json = {
-    "@context": "https://schema.org",
-    "@type": "Person",
-    "@id": `${BASE}#person`,
-    name: "DeepCalm AI Health Team",
-    description: "Multidisciplinary team of clinical psychologists, neuroscientists, and AI engineers dedicated to making evidence-based mental health support accessible to everyone, anytime.",
-    url: `${BASE}/en/about`,
-    knowsAbout: ["Clinical Psychology", "Neuroscience", "Sleep Medicine", "Cognitive Behavioral Therapy", "Anxiety Disorders", "Emotional Regulation", "Mindfulness-Based Interventions", "AI in Mental Health"],
-    alumniOf: {
-      "@type": "Organization",
-      name: "DeepCalm AI Research",
-    },
-    affiliation: {
-      "@type": "Organization",
-      "@id": `${BASE}#organization`,
-    },
   }
   return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(json) }} />
 }

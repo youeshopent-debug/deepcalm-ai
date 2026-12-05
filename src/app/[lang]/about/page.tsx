@@ -1,5 +1,4 @@
 import { editorialCopy } from "@/lib/editorial-copy"
-import { PersonJsonLd } from "@/components/JsonLd"
 import { getDict } from "@/lib/getDict"
 import TechArchSection from "@/components/TechArchSection"
 import type { Locale } from "@/types"
@@ -55,7 +54,6 @@ export default async function AboutPage({ params }: { params: Promise<{ lang: st
 
   return (
     <main className="min-h-screen bg-dc-deep text-dc-text">
-      <PersonJsonLd />
       <section className="relative px-4 pt-20 pb-12 text-center">
         <div className="max-w-3xl mx-auto glass rounded-2xl p-6 sm:p-10 border border-dc-border/40">
           <h1 className="text-4xl sm:text-5xl font-bold mb-6">{d.hero_title}</h1>

@@ -46,7 +46,7 @@ export default function CookieConsent({ locale }: { locale: Locale }) {
   const [title, description, privacy, reject, accept] = notices[locale]
 
   return (
-    <div className="relative z-10 px-3 pb-2 pt-16 sm:px-5">
+    <div data-cookie-notice className="relative z-10 px-3 pb-2 pt-16 sm:px-5">
       <section aria-labelledby="cookie-notice-title" className="mx-auto flex max-w-4xl flex-col gap-4 rounded-3xl border border-[#53746b] bg-[#132723] p-4 text-[#f4faf6] shadow-2xl sm:flex-row sm:items-center sm:p-5">
         <div className="flex min-w-0 flex-1 items-start gap-3">
           <span className="hidden rounded-xl bg-[#25443a] p-2.5 text-[#c2f4df] min-[360px]:inline-flex"><ShieldCheck aria-hidden="true" size={22} /></span>

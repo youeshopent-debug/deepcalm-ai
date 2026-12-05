@@ -6,13 +6,14 @@
  *
  * 架构说明：
  * - 每个主题注册一个 generator，内部调用 generateDefaultContent() 获取基础内容
- * - 在基础 faqItems 末尾追加主题专属 FAQ（仅 zh/en，其他语言走类别级 FAQ）
+ * - 只附加该语种已有的主题 FAQ；不把英文条目混进其他语言
  * - 避免循环依赖：此文件不 import topics.ts，而是硬编码 SLUG_CATEGORY
  */
 
 import type { Locale } from '@/types'
 import type { TopicContent } from './topics'
 import { generateDefaultContent } from './topic-content-templates'
+import { getLocalizedJournaling } from './journaling-localized'
 import { mindfulnessGuides } from './mindfulness-guides'
 
 /* ================================================================
@@ -679,9 +680,8 @@ function getFaqForLang(slug: string, lang: Locale): [string, string][] {
   if (lang === 'zh') {
     return FAQ_ZH[slug] ?? []
   }
-  // 所有非中文语言统一使用英文 FAQ
-  // ms/ja/ko/th/es 复用英文条目，确保每主题至少 3 条英文 FAQ
-  return FAQ_EN[slug] ?? []
+  if (lang === 'en') return FAQ_EN[slug] ?? []
+  return []
 }
 
 /* ================================================================
@@ -699,6 +699,10 @@ export function initCustomContent(
 
   for (const slug of allSlugs) {
     register(slug, (lang, topic) => {
+      if (slug === 'journaling') {
+        const guide = getLocalizedJournaling(lang)
+        if (guide) return guide
+      }
       if (lang === 'zh' || lang === 'en') {
         const guide = mindfulnessGuides[slug]?.[lang]
         if (guide) return guide
@@ -710,7 +714,7 @@ export function initCustomContent(
       //    (含 7 语言 SCIENCE + FITNESS + 5 条类别级 FAQ)
       const base = generateDefaultContent(lang, topic, category)
 
-      // 2. 获取主题专属 FAQ 条目（zh: 中文条目, 其他语言: 英文条目）
+      // 2. 获取同语种的主题专属 FAQ 条目
       const extraRaw = getFaqForLang(slug, lang)
       if (extraRaw.length === 0) {
         // 无专属 FAQ 时直接返回基础内容

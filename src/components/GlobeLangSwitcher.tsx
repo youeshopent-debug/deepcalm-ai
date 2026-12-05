@@ -3,6 +3,7 @@
 import { useState, useRef, useEffect } from "react"
 import { Globe } from "lucide-react"
 import { useLanguage } from "@/context/LanguageContext"
+import { navigationCopy } from "@/lib/navigation-copy"
 import type { Locale } from "@/types"
 import { usePathname, useRouter } from "next/navigation"
 
@@ -46,7 +47,8 @@ export default function GlobeLangSwitcher() {
       <button
         onClick={() => setOpen(!open)}
         className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[#d6e8df] hover:text-white hover:bg-white/10 transition-colors text-sm"
-        aria-label="Switch language"
+        aria-label={navigationCopy[locale].switchLanguage}
+        aria-expanded={open}
       >
         <Globe className="w-4 h-4" />
         <span className="hidden sm:inline text-xs">{current.flag}</span>
@@ -65,7 +67,7 @@ export default function GlobeLangSwitcher() {
               }`}
             >
               <span className="text-base leading-none">{l.flag}</span>
-              <span>{l.label}</span>
+              <span lang={l.code}>{l.label}</span>
               {locale === l.code && <span className="ml-auto text-xs">✓</span>}
             </button>
           ))}
