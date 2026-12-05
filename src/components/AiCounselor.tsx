@@ -1,5 +1,6 @@
 "use client"
 
+import { privacyCopy } from "@/lib/privacy-copy"
 import { useLanguage } from "@/context/LanguageContext"
 import type { Locale } from "@/types"
 import { renderHealingPoster } from "@/lib/healing-poster"
@@ -245,9 +246,10 @@ export default function AiCounselor({ initialPrompt, onClose, compact = false }:
         </div>
 
         <p className="px-4 pb-3 text-sm text-dc-muted sm:px-6">
-          {locale === "zh"
-            ? "AI 情绪支持。消息会发送至 AI 服务处理，请勿填写个人身份资料。诊疗请咨询专业人员。"
-            : "AI emotional support. Messages are processed by an AI service. Leave out identifying details and seek professional care for diagnosis or treatment."}
+          {privacyCopy[locale].chat[2]}{" "}
+          <a href={`/${locale}/privacy#ai-chat`} className="font-semibold underline underline-offset-4">
+            {tt("privacy.title")}
+          </a>
         </p>
 
         {/* Messages Area */}
