@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react"
 import { useTheme, type ThemeType } from "@/context/ThemeContext"
 import { audioEngine } from "@/lib/audioEngine"
-import AudioMixer from "./AudioMixer"
 import BackgroundVideo, { type VisualTheme } from "./BackgroundVideo"
 import BackgroundCanvas from "./BackgroundCanvas"
 
@@ -66,8 +65,7 @@ export default function BackgroundLayer() {
           videoMode=false (winter_night) renders full snow engine */}
       <BackgroundCanvas videoMode={useVideo} />
 
-      {/* Audio mixer — 6-channel ambient sound control */}
-      <AudioMixer />
+      {/* The shared AudioFloatingTray owns the ambient controls. */}
     </>
   )
 }
