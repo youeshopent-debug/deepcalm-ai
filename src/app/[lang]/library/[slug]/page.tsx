@@ -6,6 +6,7 @@ import { notFound } from "next/navigation"
 import Breadcrumb from "@/components/Breadcrumb"
 import LibraryCard from "@/components/LibraryCard"
 import JournalingPractice from "@/components/JournalingPractice"
+import { insomniaNotes } from "@/content/insomnia-localized"
 import { sleepHygieneGuide } from "@/content/sleep-hygiene-localized"
 import { journalPageCopy } from "@/content/journaling-localized"
 import AiEntrance from "@/components/AiEntrance"
@@ -71,9 +72,9 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
   if (!topic) return {}
   const catName = CATEGORY_NAMES[topic.category]?.[locale] || topic.category
   const suffix = locale === "zh" ? "心理健康指南" : locale === "ms" ? "Panduan Kesihatan Mental" : locale === "ja" ? "メンタルヘルスガイド" : locale === "ko" ? "정신 건강 가이드" : locale === "th" ? "คู่มือสุขภาพจิต" : locale === "es" ? "Guía de Salud Mental" : "Mental Health Guide"
-  const journalCopy = slug === "journaling" ? journalPageCopy[locale] : slug === "sleep-hygiene" ? sleepHygieneGuide[locale] : undefined
-  const description = journalCopy?.[1] ?? topic.description
-  const seoTitle = journalCopy ? `${journalCopy[0]} | DeepCalm AI` : `${topic.title} | ${catName} ${suffix} - DeepCalm AI`
+  const guideCopy = slug === "journaling" ? journalPageCopy[locale] : slug === "sleep-hygiene" ? sleepHygieneGuide[locale] : slug === "insomnia" ? insomniaNotes[locale] : undefined
+  const description = guideCopy?.[1] ?? topic.description
+  const seoTitle = guideCopy ? `${guideCopy[0]} | DeepCalm AI` : `${topic.title} | ${catName} ${suffix} - DeepCalm AI`
   return {
     title: seoTitle,
     description,
@@ -104,6 +105,31 @@ export default async function LibraryDetailPage({ params }: { params: Promise<{ 
   const locale = lang as Locale
   const topic = getTopicBySlug(slug, locale)
   if (!topic) notFound()
+
+  if (slug === "insomnia") {
+    const [title, intro, recordTitle, recordNight, recordDay, sampleTitle, sample, helpTitle, help, download, source] = insomniaNotes[locale]
+    return (
+      <main data-ambient-in-flow className="relative z-10 mx-auto max-w-3xl px-4 pb-12 pt-24 sm:px-6">
+        <article className="rounded-3xl border border-[#d4ded5] bg-[#faf9f3] p-5 leading-relaxed text-[#1e332a] sm:p-10">
+          <h1 className="break-words text-3xl font-bold leading-tight sm:text-4xl">{title}</h1>
+          <p className="mt-4 text-lg">{intro}</p>
+          <h2 className="mt-8 text-xl font-bold">{recordTitle}</h2>
+          <p className="mt-3">{recordNight}</p>
+          <p className="mt-2">{recordDay}</p>
+          <section className="mt-6 rounded-2xl bg-[#e5eee5] p-5">
+            <h2 className="text-lg font-bold">{sampleTitle}</h2>
+            <p className="mt-2">{sample}</p>
+          </section>
+          <a className="mt-5 inline-flex min-h-11 items-center rounded-xl bg-[#215640] px-4 py-2 font-semibold text-white focus-visible:outline focus-visible:outline-offset-4 focus-visible:outline-[#215640]" href={`/${locale}/downloads/sleep-diary.csv`} download>{download}</a>
+          <h2 className="mt-8 text-xl font-bold">{helpTitle}</h2>
+          <p className="mt-2">{help}</p>
+          <p className="mt-7 border-t border-[#d4ded5] pt-4 text-sm">
+            <a className="text-[#215640] underline underline-offset-4" href="https://www.nhlbi.nih.gov/health/insomnia/diagnosis">{source}</a>
+          </p>
+        </article>
+      </main>
+    )
+  }
 
   if (slug === "sleep-hygiene") {
     const [title, summary, stepsTitle, step1, step2, step3, exampleTitle, example, sourceLabel, windDown, tools] = sleepHygieneGuide[locale]
@@ -196,26 +222,6 @@ export default async function LibraryDetailPage({ params }: { params: Promise<{ 
             {/* Main Content */}
             <div className="lg:order-2 min-w-0">
               <div className="space-y-8 max-w-3xl">
-                {locale === "zh" && slug === "insomnia" && (
-                  <section aria-labelledby="sleep-tools" className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
-                    <h2 id="sleep-tools" className="text-xl font-semibold text-slate-900">今晚放松，明早记一笔</h2>
-                    <p className="mt-2 text-sm leading-relaxed text-slate-700">
-                      睡前可以试试温和的放松练习。早上起床后，再回想昨晚几点上床、大概多久睡着、夜里醒了几次。估个大概就够了。
-                    </p>
-                    <div className="mt-4 flex flex-wrap gap-x-5 gap-y-3 text-sm font-medium text-sky-800">
-                      <Link href="/zh/library/breathwork" className="underline underline-offset-4">查看呼吸放松练习</Link>
-                      <a href="/zh/downloads/sleep-diary.csv" download className="underline underline-offset-4">下载 7 天睡眠日记（CSV）</a>
-                    </div>
-                    <p className="mt-3 text-xs leading-relaxed text-slate-600">
-                      下载后可用 Excel 或其他表格软件填写。填写内容保存在你自己的文件里。
-                    </p>
-                    <p className="mt-3 text-xs leading-relaxed text-slate-600">
-                      如果睡眠问题持续并影响日常生活，可向医护专业人员咨询。
-                      <a href="https://doi.org/10.5664/jcsm.8986" className="ml-1 text-sky-800 underline underline-offset-4">AASM 成人慢性失眠临床指南</a>
-                    </p>
-                  </section>
-                )}
-
                 {/* Science Section */}
                 <div id="science" className="scroll-mt-24">
                   <SsrAccordion
