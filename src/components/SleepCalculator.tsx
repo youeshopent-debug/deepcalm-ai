@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useEffect } from 'react'
 import { Moon, Clock } from 'lucide-react'
 import { useLanguage } from '@/context/LanguageContext'
 import { calculateBedtimes } from '@/lib/sleep'
@@ -21,6 +21,8 @@ const wakeFields: Record<Locale, readonly [string, string, string]> = {
 export default function SleepCalculator() {
   const { tt, locale } = useLanguage()
   const [wakeLabel, hoursLabel, minutesLabel] = wakeFields[locale]
+  const [ready, setReady] = useState(false)
+  useEffect(() => setReady(true), [])
   const [wakeHour, setWakeHour] = useState(7)
   const [wakeMinIdx, setWakeMinIdx] = useState(0)
 
@@ -38,6 +40,7 @@ export default function SleepCalculator() {
 
         <div className="grid max-w-xs grid-cols-2 gap-3">
           <select
+            disabled={!ready}
             aria-describedby="sleep-estimate-note"
             aria-label={`${wakeLabel} ${hoursLabel}`}
             value={wakeHour}
@@ -49,6 +52,7 @@ export default function SleepCalculator() {
             ))}
           </select>
           <select
+            disabled={!ready}
             aria-describedby="sleep-estimate-note"
             aria-label={`${wakeLabel} ${minutesLabel}`}
             value={wakeMinIdx}

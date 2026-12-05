@@ -1,6 +1,94 @@
 import HealingToolbox from "@/components/HealingToolbox"
-import { getDict, tt } from "@/lib/getDict"
+import Link from "next/link"
 import type { Locale } from "@/types"
+import { ArrowRight, BookOpen, Download, Moon } from "lucide-react"
+
+const extraCopy = {
+  "zh": [
+    "睡眠与心情打卡",
+    "记下今天的睡眠感受和心情，无需登录。",
+    "不用登录，也能做这些",
+    "睡前放松练习",
+    "照着提示做一轮轻松的呼吸练习。",
+    "三行心情日记",
+    "看看填写示例，复制或下载文字模板。",
+    "七天睡眠日记",
+    "下载 CSV，记录上床、起床时间和夜醒次数。",
+    "云端心情日记需验证邮箱；这个预览暂不开放云端记录。"
+  ],
+  "en": [
+    "Daily Sleep and Mood Check-in",
+    "Note how you slept and how you feel today. No sign-in needed.",
+    "More tools without sign-in",
+    "Bedtime wind-down",
+    "Follow a short, gentle breathing exercise.",
+    "Three-line mood journal",
+    "See an example, then copy or download the template.",
+    "Seven-day sleep diary",
+    "Download the CSV to log bedtimes, rise times and night awakenings.",
+    "The cloud mood journal requires email verification and is unavailable in this preview."
+  ],
+  "ms": [
+    "Catatan Harian Tidur dan Emosi",
+    "Catat bagaimana anda tidur dan perasaan anda hari ini. Tidak perlu log masuk.",
+    "Alat lain tanpa log masuk",
+    "Relaksasi sebelum tidur",
+    "Ikuti latihan pernafasan ringkas dan santai.",
+    "Jurnal emosi tiga baris",
+    "Lihat contoh, kemudian salin atau muat turun templat.",
+    "Diari tidur tujuh hari",
+    "Muat turun CSV untuk mencatat waktu masuk tidur, waktu bangun dan kekerapan terjaga pada waktu malam.",
+    "Jurnal emosi awan memerlukan pengesahan e-mel dan tidak tersedia dalam pratonton ini."
+  ],
+  "ja": [
+    "今日の睡眠と気分の記録",
+    "今日の眠りと気分を記録します。ログインは不要です。",
+    "ログイン不要のツール",
+    "寝る前のリラックス",
+    "案内に沿って短い呼吸練習を試しましょう。",
+    "三行の気分日記",
+    "記入例を見て、テンプレートをコピーまたはダウンロードできます。",
+    "7日間の睡眠日記",
+    "CSVをダウンロードし、就床・起床時刻や夜中に目が覚めた回数を記録できます。",
+    "クラウド版の気分日記にはメールアドレスの確認が必要です。このプレビューでは利用できません。"
+  ],
+  "ko": [
+    "오늘의 수면·기분 기록",
+    "오늘 잠을 어떻게 잤고 기분이 어떤지 기록하세요. 로그인은 필요하지 않습니다.",
+    "로그인 없이 쓰는 다른 도구",
+    "잠들기 전 이완",
+    "안내에 따라 짧고 편안한 호흡을 해 보세요.",
+    "세 줄 감정 일기",
+    "예시를 보고 양식을 복사하거나 다운로드하세요.",
+    "7일 수면 일기",
+    "CSV를 내려받아 잠자리에 든 시각, 일어난 시각과 밤중에 깬 횟수를 적으세요.",
+    "클라우드 감정 일기는 이메일 확인이 필요하며 이 미리보기에서는 사용할 수 없습니다."
+  ],
+  "th": [
+    "บันทึกการนอนและอารมณ์ประจำวัน",
+    "จดว่าคุณนอนเป็นอย่างไรและรู้สึกอย่างไรในวันนี้ โดยไม่ต้องเข้าสู่ระบบ",
+    "เครื่องมืออื่นที่ไม่ต้องเข้าสู่ระบบ",
+    "ผ่อนคลายก่อนนอน",
+    "ทำตามคำแนะนำเพื่อฝึกหายใจสั้น ๆ แบบสบาย ๆ",
+    "บันทึกอารมณ์สามบรรทัด",
+    "ดูตัวอย่าง แล้วคัดลอกหรือดาวน์โหลดแบบบันทึก",
+    "บันทึกการนอน 7 วัน",
+    "ดาวน์โหลด CSV เพื่อจดเวลาเข้านอน เวลาลุกจากเตียง และจำนวนครั้งที่ตื่นกลางคืน",
+    "บันทึกอารมณ์บนคลาวด์ต้องยืนยันอีเมลและยังใช้ไม่ได้ในหน้าตัวอย่างนี้"
+  ],
+  "es": [
+    "Registro diario de sueño y ánimo",
+    "Anota cómo dormiste y cómo te sientes hoy. No hace falta iniciar sesión.",
+    "Más herramientas sin iniciar sesión",
+    "Relajación antes de dormir",
+    "Sigue un ejercicio breve y suave de respiración.",
+    "Diario de emociones de tres líneas",
+    "Consulta un ejemplo y luego copia o descarga la plantilla.",
+    "Diario de sueño de siete días",
+    "Descarga el CSV para anotar a qué hora te acuestas, a qué hora te levantas y cuántas veces te despiertas por la noche.",
+    "El diario de emociones en la nube requiere verificar el correo y no está disponible en esta vista previa."
+  ]
+} as const satisfies Record<Locale, readonly [string, string, string, string, string, string, string, string, string, string]>
 
 const calculatorCopy: Record<Locale, readonly [title: string, description: string, hint: string]> = {
   "zh": [
@@ -40,8 +128,8 @@ const calculatorCopy: Record<Locale, readonly [title: string, description: strin
   ]
 }
 
-export function generateMetadata({ params }: { params: { lang: Locale } }) {
-  const [title, description] = calculatorCopy[params.lang] ?? calculatorCopy.en
+export function generateMetadata({ params, searchParams }: { params: { lang: Locale }; searchParams: { tool?: string } }) {
+  const [title, description] = searchParams.tool === "checkin" ? (extraCopy[params.lang] ?? extraCopy.en) : (calculatorCopy[params.lang] ?? calculatorCopy.en)
   return {
     title: `${title} | DeepCalm AI`,
     description,
@@ -56,19 +144,39 @@ export function generateMetadata({ params }: { params: { lang: Locale } }) {
 }
 
 export default function ToolsPage({ params, searchParams }: { params: { lang: Locale }; searchParams: { tool?: string } }) {
-  const isCalculator = searchParams.tool !== "checkin"
-  const [title, , hint] = calculatorCopy[params.lang] ?? calculatorCopy.en
+  const locale = params.lang
+  const mode = searchParams.tool === "checkin" ? "checkin" : "sleep"
+  const [sleepTitle, , sleepHint] = calculatorCopy[locale] ?? calculatorCopy.en
+  const [checkTitle, checkHint, heading, relax, relaxHint, mood, moodHint, sleep, diaryHint, cloudUnavailable] = extraCopy[locale] ?? extraCopy.en
+  const cards = [
+    { href: `/${locale}/wind-down`, label: relax, hint: relaxHint, Icon: Moon, download: false },
+    { href: `/${locale}/library/journaling`, label: mood, hint: moodHint, Icon: BookOpen, download: false },
+    { href: `/${locale}/downloads/sleep-diary.csv`, label: sleep, hint: diaryHint, Icon: Download, download: true },
+  ]
   return (
     <main className="relative z-10 bg-[#f2f7f3] pb-8 pt-20 [[data-cookie-notice]+&]:pt-1">
-      {isCalculator ? (
-        <header className="mx-auto max-w-6xl px-4 pt-3 sm:px-6">
-          <h1 className="max-w-2xl text-balance text-[1.55rem] font-bold leading-tight text-[#17352a] sm:text-3xl">{title}</h1>
-          <p className="mt-2 text-sm leading-relaxed text-[#375e4e]">{hint}</p>
-        </header>
-      ) : (
-        <h1 className="sr-only">{tt(getDict(params.lang), "sleepCalculator.title")}</h1>
-      )}
-      <HealingToolbox initialTab={searchParams.tool === "checkin" ? "checkin" : "sleep"} />
+      <header className="mx-auto max-w-6xl px-4 pt-3 sm:px-6">
+        <h1 className="max-w-2xl text-balance text-[1.55rem] font-bold leading-tight text-[#17352a] sm:text-3xl">{mode === "checkin" ? checkTitle : sleepTitle}</h1>
+        <p className="mt-2 text-sm leading-relaxed text-[#375e4e]">{mode === "checkin" ? checkHint : sleepHint}</p>
+      </header>
+      <HealingToolbox key={mode} initialTab={mode} linkTabs />
+      <section aria-labelledby="more-free-tools" className="mx-auto max-w-6xl px-4 pb-5 text-[#17352a] sm:px-6">
+        <h2 id="more-free-tools" className="mb-3 text-lg font-bold">{heading}</h2>
+        <ul className="grid gap-3 sm:grid-cols-3">
+          {cards.map(({ href, label, hint, Icon, download }) => {
+            const className = "block h-full rounded-2xl border border-[#b7cfc0] bg-white p-4 shadow-sm hover:bg-[#edf5ef] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+            const content = <>
+              <span className="flex items-center gap-2.5 font-semibold"><Icon aria-hidden="true" className="size-4 shrink-0" /><span className="flex-1">{label}</span>{!download && <ArrowRight aria-hidden="true" className="size-4 shrink-0" />}</span>
+              <span className="mt-2 block text-sm leading-relaxed text-[#375e4e]">{hint}</span>
+            </>
+            return <li key={href} className="min-w-0">{download
+              ? <a data-tool-resource href={href} download className={className}>{content}</a>
+              : <Link data-tool-resource href={href} prefetch={false} className={className}>{content}</Link>}
+            </li>
+          })}
+        </ul>
+        {process.env.VERCEL_ENV === "preview" && <p data-preview-cloud-note className="mt-4 text-sm text-[#375e4e]">{cloudUnavailable}</p>}
+      </section>
     </main>
   )
 }
