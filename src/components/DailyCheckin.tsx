@@ -241,6 +241,7 @@ export default function DailyCheckin() {
                 </div>
               )}
 
+              {!LOCAL_ONLY && <>
               <div className="mt-6 p-4 bg-slate-50 border border-slate-200 rounded-xl">
                 <h3 className="text-sm font-bold text-slate-800 flex items-center gap-2">
                   <span className="text-lg">🌙</span>
@@ -288,7 +289,7 @@ export default function DailyCheckin() {
                   >
                     🎨 {tt("common.healPoster")}
                   </button>
-                  {!LOCAL_ONLY && !emailSubscribed && (
+                  {!emailSubscribed && (
                     <p className="text-xs text-slate-500 leading-relaxed">
                       {tt("healingReport.subscribeCta")}
                     </p>
@@ -374,6 +375,7 @@ export default function DailyCheckin() {
                   </div>
                 </div>
               )}
+              </>}
             </div>
           </div>
         </div>
