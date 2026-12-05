@@ -11,7 +11,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html>
       <head>
-        {process.env.VERCEL_ENV === "production" && <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9587418043365530" crossOrigin="anonymous"></script>}
+        {/* Keep ownership verification without starting any ad requests. */}
         <meta name="google-adsense-account" content="ca-pub-9587418043365530" />
         <WebsiteJsonLd />
         <OrganizationJsonLd />

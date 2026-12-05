@@ -51,7 +51,7 @@ export default function HeroSection({
 
   return (
     <>
-      <section className={forest ? "relative z-20 mx-auto max-w-6xl px-4 pb-6 pt-20 sm:px-6 sm:pb-8 sm:pt-24" : "relative z-20 mx-auto max-w-6xl px-4 pb-6 pt-7 sm:px-6 sm:pb-8 sm:pt-12"}>
+      <section className={forest ? "relative z-20 mx-auto max-w-6xl px-4 pb-6 pt-20 sm:px-6 sm:pb-8 sm:pt-24" : "relative z-20 mx-auto max-w-6xl px-4 pb-6 pt-20 sm:px-6 sm:pb-8 sm:pt-20"}>
         <div className={forest
           ? "relative grid rounded-3xl border border-[#709488] bg-[#132723]/90 shadow-xl md:grid-cols-[1.15fr_0.85fr]"
           : "relative isolate grid overflow-hidden rounded-3xl border border-white/20 bg-[#101b23] shadow-[0_24px_70px_-36px_rgba(0,0,0,.85)] md:grid-cols-[1fr_1fr]"}>
