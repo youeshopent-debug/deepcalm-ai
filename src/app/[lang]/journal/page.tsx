@@ -1,6 +1,7 @@
 "use client"
 
 import Link from "next/link"
+import type { Locale } from "@/types"
 import JournalReminder from "@/components/JournalReminder"
 import { useEffect, useState, type FormEvent } from "react"
 
@@ -55,7 +56,53 @@ const msCopy: Record<string, string> = {
   "Low": "Murung",
 }
 
+const offlineCopy = {
+  "zh": [
+    "云端心情日记暂不可用",
+    "现在不能登录或保存云端日记。你仍可打开三行心情日记模板，复制到自己的笔记里，不用登录。",
+    "打开三行日记模板",
+    "重试连接"
+  ],
+  "en": [
+    "Cloud mood journal unavailable",
+    "Sign-in and cloud saving are not available right now. You can still open the three-line mood journal and copy the template to your own notes without signing in.",
+    "Open the three-line journal template",
+    "Retry connection"
+  ],
+  "ms": [
+    "Jurnal emosi awan tidak tersedia",
+    "Anda belum boleh log masuk atau menyimpan catatan dalam awan. Anda masih boleh membuka jurnal emosi tiga baris dan menyalinnya ke nota sendiri tanpa log masuk.",
+    "Buka templat jurnal tiga baris",
+    "Cuba sambung semula"
+  ],
+  "ja": [
+    "クラウド版の気分日記は利用できません",
+    "現在はログインやクラウドへの保存ができません。ログインせずに三行の気分日記テンプレートを開き、自分のメモに写せます。",
+    "三行の日記テンプレートを開く",
+    "再接続する"
+  ],
+  "ko": [
+    "클라우드 감정 일기를 사용할 수 없어요",
+    "현재 로그인하거나 클라우드에 저장할 수 없습니다. 로그인 없이 세 줄 감정 일기 양식을 열어 개인 메모에 옮겨 적을 수 있어요.",
+    "세 줄 일기 양식 열기",
+    "다시 연결"
+  ],
+  "th": [
+    "ยังใช้บันทึกอารมณ์บนคลาวด์ไม่ได้",
+    "ขณะนี้ยังเข้าสู่ระบบหรือบันทึกบนคลาวด์ไม่ได้ คุณยังเปิดแบบบันทึกอารมณ์สามบรรทัดและคัดลอกไปไว้ในโน้ตส่วนตัวได้โดยไม่ต้องเข้าสู่ระบบ",
+    "เปิดแบบบันทึกสามบรรทัด",
+    "ลองเชื่อมต่ออีกครั้ง"
+  ],
+  "es": [
+    "Diario en la nube no disponible",
+    "Ahora mismo no puedes iniciar sesión ni guardar entradas en la nube. Puedes abrir la plantilla de tres líneas y copiarla a tus notas sin iniciar sesión.",
+    "Abrir la plantilla de tres líneas",
+    "Volver a conectar"
+  ]
+} as const satisfies Record<Locale, readonly [string, string, string, string]>
+
 export default function Journal({ params }: { params: { lang: string } }) {
+  const offline = offlineCopy[params.lang as Locale] ?? offlineCopy.en
   const zh = params.lang === "zh"
   const ms = params.lang === "ms"
   const label = (cn: string, en: string) => zh ? cn : ms ? (msCopy[en] ?? en) : en
@@ -143,13 +190,23 @@ export default function Journal({ params }: { params: { lang: string } }) {
   return (
     <main className="relative z-10 mx-auto max-w-3xl px-4 pb-24 pt-24">
       <section className="space-y-5 rounded-3xl border border-[#719486] bg-[#132723] p-5 text-[#f4faf6] shadow-xl sm:p-8">
-        <Link href={"/" + params.lang + "/support"} className="text-sm text-[#bdebd8] underline">{label("返回聊天", "Back to chat")}</Link>
-        <h1 className="text-3xl font-bold">{label("情绪小日记", "Mood journal")}</h1>
-        <p className="text-[#d6e8df]">{label("用一点时间记下今天的感受。日记不会用于 AI 聊天或海报。", "Take a moment to record how you feel. Entries are kept separate from AI chat and posters.")}</p>
+        {stage !== "offline" && <Link href={"/" + params.lang + "/support"} className="text-sm text-[#bdebd8] underline">{label("返回聊天", "Back to chat")}</Link>}
+        <h1 className="text-3xl font-bold">{stage === "offline" ? offline[0] : label("情绪小日记", "Mood journal")}</h1>
+        {stage !== "offline" && <p className="text-[#d6e8df]">{label("用一点时间记下今天的感受。日记不会用于 AI 聊天或海报。", "Take a moment to record how you feel. Entries are kept separate from AI chat and posters.")}</p>}
         {notice && <p role="status">{notice}</p>}
         {error && <p role="alert" className="text-rose-200">{error}</p>}
         {stage === "loading" && <p role="status">{label("正在检查登录状态…", "Checking your session…")}</p>}
-        {stage === "offline" && <button className={button} disabled={busy} onClick={() => void run(() => load())}>{label("日记暂不可用，重试", "Journal unavailable. Retry")}</button>}
+        {stage === "offline" && (
+          <section data-journal-offline aria-label={offline[0]} className="space-y-3 rounded-2xl border border-[#719486] bg-[#203a32] p-4">
+            <p className="text-sm leading-relaxed text-[#d6e8df]">{offline[1]}</p>
+            <div className="flex flex-wrap items-center gap-3">
+              <Link href={`/${params.lang}/library/journaling`} className={button}>{offline[2]}</Link>
+              <button type="button" className="min-h-11 rounded-xl border border-[#719486] px-3 py-2 text-sm text-[#f4faf6] disabled:opacity-50" disabled={busy} onClick={() => void run(async () => {
+                try { await load() } catch (e) { if (!(e instanceof Error) || e.message !== "login") setStage("offline") }
+              })}>{offline[3]}</button>
+            </div>
+          </section>
+        )}
         {(stage === "email" || stage === "code") && (
           <form onSubmit={login} className="space-y-4">
             <label className="block">{label("邮箱", "Email")}
