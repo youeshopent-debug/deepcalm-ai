@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react"
 import Image from "next/image"
+import { sanctuaryScenes } from "@/lib/sanctuary-scenes"
 import Link from "next/link"
 import { useLanguage } from "@/context/LanguageContext"
 import { useTheme, type ThemeType } from "@/context/ThemeContext"
@@ -42,6 +43,7 @@ export default function HeroSection({
   const [showBreathing, setShowBreathing] = useState(false)
   const { locale, tt } = useLanguage()
   const { theme, setTheme } = useTheme()
+  const scene = sanctuaryScenes[theme]
   const labels = copy[locale]
   const [ready, setReady] = useState(false)
   useEffect(() => setReady(true), [])
@@ -79,14 +81,14 @@ export default function HeroSection({
               <select value={theme} onChange={(event) => {
                 const value = THEME_OPTIONS.find((item) => item === event.target.value)
                 if (value) setTheme(value)
-              }} disabled={!ready} className="min-h-11 max-w-full rounded-lg border border-[#91b9ab] bg-[#203b33] px-3 text-sm text-[#f4faf6] focus-visible:outline focus-visible:outline-2">
+              }} disabled={!ready} className="min-h-11 max-w-full appearance-none rounded-lg border border-[#91b9ab] bg-[#203b33] pl-3 pr-9 text-sm text-[#f4faf6] focus-visible:outline focus-visible:outline-2">
                 {THEME_OPTIONS.map((id, i) => <option key={id} value={id}>{labels[i + 1]}</option>)}
               </select>
             </label>
           </div>
-          <div className="relative isolate flex min-h-40 items-end overflow-hidden rounded-b-3xl p-4 sm:p-6 md:rounded-bl-none md:rounded-r-3xl">
-            <Image src="/images/sleep-forest.webp" alt="" fill priority sizes="(min-width: 768px) 45vw, 100vw" className="-z-20 object-cover" />
-            <div className="absolute inset-0 -z-10 bg-gradient-to-t from-[#10221c]/85 to-transparent" />
+          <div className="relative isolate flex min-h-40 items-end overflow-hidden rounded-b-3xl p-4 sm:p-6 md:rounded-bl-none md:rounded-r-3xl" style={{ backgroundColor: scene.color }}>
+            <Image data-sanctuary-hero-image src={scene.image} alt="" fill unoptimized sizes="(min-width: 768px) 45vw, 100vw" className="-z-20 object-cover" />
+            <div className="absolute inset-0 -z-10 bg-gradient-to-t from-[#10171e]/85 via-[#10171e]/10 to-transparent" />
             <div className="flex flex-wrap gap-2">
               <Link href={`/${locale}/library`} className="rounded-xl bg-[#f8fcf9] px-4 py-2.5 text-sm font-semibold text-[#172a24] hover:bg-[#e5f2e9]">
                 {tt("nav.library")} <span aria-hidden="true">→</span>

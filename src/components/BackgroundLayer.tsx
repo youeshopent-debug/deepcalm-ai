@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react"
 import { useTheme, type ThemeType } from "@/context/ThemeContext"
+import { usePathname } from "next/navigation"
+import { sanctuaryScenes } from "@/lib/sanctuary-scenes"
 import { audioEngine } from "@/lib/audioEngine"
 import BackgroundVideo, { type VisualTheme } from "./BackgroundVideo"
 import BackgroundCanvas from "./BackgroundCanvas"
@@ -18,7 +20,27 @@ const THEME_TO_VISUAL: Record<ThemeType, VisualTheme> = {
 }
 
 export default function BackgroundLayer() {
-  const { theme, setTheme: setContextTheme } = useTheme()
+  const pathname = usePathname()
+  if (/^\/(zh|en|ms|ja|ko|th|es)\/sanctuary\/?$/.test(pathname ?? "")) {
+    return <SanctuaryBackdrop />
+  }
+  return <DefaultBackgroundLayer />
+}
+
+function SanctuaryBackdrop() {
+  const { theme } = useTheme()
+  const scene = sanctuaryScenes[theme]
+  return (
+    <div aria-hidden="true" data-sanctuary-backdrop className="pointer-events-none fixed inset-0 z-0 bg-cover bg-center"
+      style={{
+        backgroundColor: scene.color,
+        backgroundImage: `linear-gradient(180deg, rgba(9,17,23,.32), rgba(9,17,23,.66)), url("${scene.image}")`,
+      }} />
+  )
+}
+
+function DefaultBackgroundLayer() {
+  const { theme } = useTheme()
   const [breathingPhase, setBreathingPhase] = useState<'inhale' | 'hold' | 'exhale' | 'done' | null>(null)
   const [breathingProgress, setBreathingProgress] = useState(0)
   const rafRef = useRef<number | null>(null)
