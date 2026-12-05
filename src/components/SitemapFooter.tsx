@@ -17,6 +17,16 @@ const CATEGORY_KEYS: { i18nKey: string; items: string[] }[] = [
   { i18nKey: "sitemap.categories.emotional_health", items: ["anger-management","emotional-regulation","mood-tracking","burnout","resilience"] },
 ];
 
+const utilityLabels = {
+  zh: ["心灵庇护所", "编辑政策"],
+  en: ["Sanctuary", "Editorial policy"],
+  ms: ["Ruang Tenang", "Dasar editorial"],
+  ja: ["くつろぎの空間", "編集方針"],
+  ko: ["마음 쉼터", "편집 정책"],
+  th: ["พื้นที่พักใจ", "นโยบายบรรณาธิการ"],
+  es: ["Refugio", "Política editorial"],
+} as const
+
 const linkStyle = "inline-flex min-h-9 items-center rounded-sm py-1 text-sm leading-snug text-[#e2eee8] underline-offset-4 hover:text-white hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c2f4df]"
 
 export default function SitemapFooter() {
@@ -64,11 +74,11 @@ export default function SitemapFooter() {
           <div className="flex flex-wrap gap-x-4">
             <Link href={`/${locale}`} className={linkStyle}>{tt("sitemap.home")}</Link>
             <Link href={`/${locale}/tools?tool=checkin#healing-toolbox`} className={linkStyle}>{tt("sitemap.dailyCheckin")}</Link>
-            {compact && <Link href={`/${locale}/sanctuary`} className={linkStyle}>{locale === "zh" ? "心灵庇护所" : "Sanctuary"}</Link>}
-            <Link href={`/${locale}/editorial-policy`} className={linkStyle}>{locale === "zh" ? "编辑政策" : "Editorial policy"}</Link>
+            {compact && <Link href={`/${locale}/sanctuary`} className={linkStyle}>{utilityLabels[locale][0]}</Link>}
+            <Link href={`/${locale}/editorial-policy`} className={linkStyle}>{utilityLabels[locale][1]}</Link>
             <Link href={`/${locale}/privacy`} className={linkStyle}>{tt("sitemap.privacy")}</Link>
             <Link href={`/${locale}/terms`} className={linkStyle}>{tt("sitemap.terms")}</Link>
-            <Link href={`/${locale}/about`} className={linkStyle}>{tt("sitemap.about")}</Link>
+            <Link href={`/${locale}/about`} className={linkStyle}>{locale === "ms" ? "Tentang Kami" : tt("sitemap.about")}</Link>
           </div>
         </div>
       </div>
