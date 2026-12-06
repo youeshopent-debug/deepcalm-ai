@@ -3,8 +3,8 @@ import type { TopicContent } from "./topics"
 
 export const journalPageCopy: Record<Locale, readonly [title: string, description: string]> = {
   "zh": [
-    "睡前心情日记怎么写？三行模板和填写示例",
-    "睡前不知道写什么？用三行记下今天发生的事、当下的感受和明天的一小步。附填写示例和可复制的空白模板。"
+    "情绪日记怎么写？睡前三行模板＋填写示例",
+    "用三行记下发生的事、自己的感受和明天的一小步。附填写示例和空白模板，免登录即可复制或下载。"
   ],
   "en": [
     "Bedtime Mood Journal: Three-Line Template and Example",
