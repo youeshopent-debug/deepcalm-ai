@@ -419,3 +419,13 @@ export const journalRecoveryCopy = {
   th: { badCode: "รหัสไม่ถูกต้องหรือหมดอายุแล้ว โปรดตรวจอีเมลฉบับล่าสุด หรือย้อนกลับไปขอรหัสใหม่", reminderUnavailable: "โหลดการตั้งค่าการแจ้งเตือนไม่ได้ชั่วคราว คุณยังใช้บันทึกได้", retry: "โหลดการตั้งค่าการแจ้งเตือนอีกครั้ง" },
   es: { badCode: "El código no es correcto o ha caducado. Revisa el último correo o vuelve al paso anterior para pedir otro código.", reminderUnavailable: "No se pueden cargar las preferencias de recordatorio por ahora. Puedes seguir usando el diario.", retry: "Volver a cargar las preferencias" },
 } as const satisfies Record<Locale, { badCode: string; reminderUnavailable: string; retry: string }>
+
+export const journalPreviewCopy = {
+  zh: { title: "这是日记的设计预览", description: "预览站不连接正式日记，不能登录或保存。要写云端日记，请打开正式网站；不用登录也可以查看三行模板。", openLive: "前往正式站写日记" },
+  en: { title: "Journal design preview", description: "This preview is not connected to the live journal. It cannot sign you in or save entries. Use the live site to write, or open the three-line template without signing in.", openLive: "Open the live journal" },
+  ms: { title: "Pratonton reka bentuk jurnal", description: "Pratonton ini tidak disambungkan ke jurnal di laman rasmi. Anda tidak boleh log masuk atau menyimpan catatan di sini. Buka jurnal di laman rasmi, atau lihat templat tiga baris tanpa log masuk.", openLive: "Buka jurnal di laman rasmi" },
+  ja: { title: "日記のデザインプレビュー", description: "このプレビューは正式サイトの日記に接続していません。ログインや保存はできません。日記を書くには正式サイトへ、ログインせずに試すには3行テンプレートをご利用ください。", openLive: "正式サイトの日記を開く" },
+  ko: { title: "일기 디자인 미리보기", description: "이 미리보기는 정식 사이트의 일기와 연결되어 있지 않아 로그인하거나 기록을 저장할 수 없습니다. 일기를 쓰려면 정식 사이트로 이동하거나, 로그인 없이 세 줄 템플릿을 열어 보세요.", openLive: "정식 사이트에서 일기 열기" },
+  th: { title: "ตัวอย่างหน้าบันทึก", description: "หน้าตัวอย่างนี้ไม่ได้เชื่อมกับบันทึกบนเว็บไซต์จริง จึงเข้าสู่ระบบหรือบันทึกข้อมูลไม่ได้ หากต้องการเขียนบันทึก ให้ไปที่เว็บไซต์จริง หรือเปิดแบบบันทึกสามบรรทัดได้โดยไม่ต้องเข้าสู่ระบบ", openLive: "เปิดหน้าบันทึกบนเว็บไซต์จริง" },
+  es: { title: "Vista previa del diseño del diario", description: "Esta vista previa no está conectada al diario del sitio oficial. Aquí no puedes iniciar sesión ni guardar entradas. Abre el diario del sitio oficial o consulta la plantilla de tres líneas sin iniciar sesión.", openLive: "Abrir el diario del sitio oficial" },
+} as const satisfies Record<Locale, { title: string; description: string; openLive: string }>
