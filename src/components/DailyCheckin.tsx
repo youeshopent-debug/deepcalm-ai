@@ -82,6 +82,8 @@ export default function DailyCheckin() {
   }
 
   const getMoodLabel = (m: string) => {
+    if (locale === "zh" && m === "anxious") return "焦虑"
+    if (locale === "zh" && m === "energetic") return "有精神"
     return plainLabel(tt(`dailyCheckin.mood${m.charAt(0).toUpperCase() + m.slice(1)}` as any))
   }
 
@@ -437,7 +439,7 @@ export default function DailyCheckin() {
           </fieldset>
           <div className="border-t border-[#dce8de] pt-3">
             {storageFailed && <p role="alert" className="mb-2 text-sm text-red-800">{storageError}</p>}
-            <p className="mb-2.5 min-h-4 text-sm text-[#3c5649]" aria-live="polite">{(!sleep || !mood) && saveHint}</p>
+            {(!sleep || !mood) && <p className="mb-2.5 text-sm text-[#3c5649]">{saveHint}</p>}
             <button type="button" onClick={handleCheckin} disabled={!sleep || !mood} className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#214b3a] px-3 py-2.5 text-sm font-bold text-white transition-colors hover:bg-[#285a46] disabled:bg-[#e5ece7] disabled:text-[#475e52] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#285a46]">
               <Check aria-hidden="true" className="size-4 shrink-0" />{tt("dailyCheckin.checkinButton")}
             </button>
