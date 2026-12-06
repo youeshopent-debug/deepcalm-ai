@@ -27,6 +27,11 @@ const utilityLabels = {
   es: ["Refugio", "Política editorial"],
 } as const
 
+const browseLabels = {
+  zh: "查看全部主题", en: "Browse all topics", ms: "Lihat semua topik",
+  ja: "すべてのテーマを見る", ko: "모든 주제 보기", th: "ดูทุกหัวข้อ", es: "Ver todos los temas",
+} as const
+
 const linkStyle = "inline-flex min-h-9 items-center rounded-sm py-1 text-sm leading-snug text-[#e2eee8] underline-offset-4 hover:text-white hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c2f4df]"
 
 export default function SitemapFooter() {
@@ -38,36 +43,45 @@ export default function SitemapFooter() {
   return (
     <footer className="relative z-10 w-full border-t border-[#53746b] bg-[#132723] text-[#f4faf6]">
       <div className={`mx-auto max-w-6xl px-4 sm:px-6 ${compact ? "py-3" : "py-8 sm:py-12"}`}>
-        {!compact && <>
-          <Link href={`/${locale}/library`} className={`${linkStyle} mb-5 gap-2 font-semibold`}>
-            {tt("nav.library")} <span aria-hidden="true" className="text-[#c2f4df]">→</span>
-          </Link>
-          <nav aria-label={tt("nav.library")} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {CATEGORY_KEYS.map((cat) => (
-              <section key={cat.i18nKey} className="min-w-0 rounded-2xl border border-[#53746b] bg-[#203b33] p-4">
-                <h2 className="mb-1 text-base font-semibold text-[#c2f4df]">
-                  {tt(cat.i18nKey)}
-                </h2>
-                <ul className="grid grid-cols-2 gap-x-3">
-                  {cat.items.map((slug) => {
-                    const topic = getTopicBySlug(slug, locale);
-                    const href = `/${locale}/library/${slug}`;
-                    return (
+        {!compact && (
+          <nav aria-label={tt("nav.library")} className="space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-1">
+              <h2 className="text-xl font-semibold tracking-tight">{tt("nav.library")}</h2>
+              <Link href={`/${locale}/library`} className={`${linkStyle} gap-2 text-[#c2f4df]`}>
+                {browseLabels[locale]} <span aria-hidden="true">→</span>
+              </Link>
+            </div>
+            <ul className="flex flex-wrap gap-2">
+              {["sleep-hygiene", "stress-relief", "breathwork", "journaling"].map(slug => (
+                <li key={slug}>
+                  <Link href={`/${locale}/library/${slug}`} className={`${linkStyle} min-h-11 rounded-full border border-[#53746b] bg-[#203b33] px-4`}>
+                    {getTopicBySlug(slug, locale)?.title || slug.replace(/-/g, " ")}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <div className="grid gap-x-7 sm:grid-cols-2 lg:grid-cols-3 lg:items-start">
+              {CATEGORY_KEYS.map(cat => (
+                <details key={cat.i18nKey} className="group min-w-0 border-b border-[#53746b]">
+                  <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-sm py-2 text-sm font-semibold text-[#e2eee8] hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#c2f4df] [&::-webkit-details-marker]:hidden">
+                    <span>{tt(cat.i18nKey)}</span>
+                    <span aria-hidden="true" className="px-1 text-[#c2f4df] group-open:hidden">+</span>
+                    <span aria-hidden="true" className="hidden px-1 text-[#c2f4df] group-open:inline">−</span>
+                  </summary>
+                  <ul className="grid gap-x-4 pb-2 min-[390px]:grid-cols-2">
+                    {cat.items.map(slug => (
                       <li key={slug} className="min-w-0">
-                        <Link
-                          href={href}
-                          className={linkStyle}
-                        >
-                          <span className="min-w-0 break-words">{topic?.title || slug.replace(/-/g, " ")}</span>
+                        <Link href={`/${locale}/library/${slug}`} className={linkStyle}>
+                          <span className="min-w-0 break-words">{getTopicBySlug(slug, locale)?.title || slug.replace(/-/g, " ")}</span>
                         </Link>
                       </li>
-                    );
-                  })}
-                </ul>
-              </section>
-            ))}
+                    ))}
+                  </ul>
+                </details>
+              ))}
+            </div>
           </nav>
-        </>}
+        )}
 
         <div className={`flex flex-wrap items-center justify-between gap-x-6 gap-y-2 text-sm text-[#d6e8df] ${compact ? "" : "mt-7 border-t border-[#53746b] pt-4"}`}>
           <span>&copy; {new Date().getFullYear()} DeepCalm AI &middot; Midnight Sanctuary</span>
