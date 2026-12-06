@@ -409,3 +409,13 @@ export const reminderCopy = {
     "emailLanguage": "Los recordatorios por correo se envían en inglés."
   }
 } as const
+
+export const journalRecoveryCopy = {
+  zh: { badCode: "验证码不正确或已过期。请核对最新邮件，或返回邮箱步骤重新获取。", reminderUnavailable: "暂时无法加载提醒设置。你的日记仍可使用。", retry: "重新加载提醒设置" },
+  en: { badCode: "The code is incorrect or has expired. Check your latest email or go back to request a new code.", reminderUnavailable: "Reminder settings are temporarily unavailable. You can still use your journal.", retry: "Reload reminder settings" },
+  ms: { badCode: "Kod tidak betul atau sudah tamat tempoh. Semak e-mel terbaharu atau kembali untuk meminta kod baharu.", reminderUnavailable: "Tetapan peringatan tidak tersedia buat sementara waktu. Anda masih boleh menggunakan jurnal.", retry: "Muat semula tetapan peringatan" },
+  ja: { badCode: "認証コードが違うか、有効期限が切れています。最新のメールを確認するか、前の画面から新しいコードを取得してください。", reminderUnavailable: "リマインダー設定は現在読み込めません。日記は引き続き使えます。", retry: "リマインダー設定を再読み込み" },
+  ko: { badCode: "인증 코드가 잘못되었거나 만료됐어요. 가장 최근 이메일을 확인하거나 이전 단계로 돌아가 새 코드를 요청하세요.", reminderUnavailable: "알림 설정을 잠시 불러올 수 없어요. 일기는 계속 사용할 수 있어요.", retry: "알림 설정 다시 불러오기" },
+  th: { badCode: "รหัสไม่ถูกต้องหรือหมดอายุแล้ว โปรดตรวจอีเมลฉบับล่าสุด หรือย้อนกลับไปขอรหัสใหม่", reminderUnavailable: "โหลดการตั้งค่าการแจ้งเตือนไม่ได้ชั่วคราว คุณยังใช้บันทึกได้", retry: "โหลดการตั้งค่าการแจ้งเตือนอีกครั้ง" },
+  es: { badCode: "El código no es correcto o ha caducado. Revisa el último correo o vuelve al paso anterior para pedir otro código.", reminderUnavailable: "No se pueden cargar las preferencias de recordatorio por ahora. Puedes seguir usando el diario.", retry: "Volver a cargar las preferencias" },
+} as const satisfies Record<Locale, { badCode: string; reminderUnavailable: string; retry: string }>

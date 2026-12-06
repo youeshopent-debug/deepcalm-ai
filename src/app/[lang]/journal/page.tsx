@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import JournalReminder from "@/components/JournalReminder"
-import { journalCopy, journalLocale } from "@/lib/journal-copy"
+import { journalCopy, journalLocale, journalRecoveryCopy } from "@/lib/journal-copy"
 import { useEffect, useState, type FormEvent } from "react"
 
 type Draft = { mood: string; note: string; next_step: string }
@@ -15,6 +15,7 @@ const button = "rounded-xl bg-[#bdebd8] px-4 py-2.5 font-semibold text-[#132723]
 export default function Journal({ params }: { params: { lang: string } }) {
   const locale = journalLocale(params.lang)
   const copy = journalCopy[locale]
+  const recovery = journalRecoveryCopy[locale]
   const [entries, setEntries] = useState<Entry[]>([])
   const [stage, setStage] = useState<"loading" | "offline" | "email" | "code" | "journal">("loading")
   const [email, setEmail] = useState("")
@@ -38,6 +39,10 @@ export default function Journal({ params }: { params: { lang: string } }) {
       setDeleting(null)
       setStage("email")
       throw Error("login")
+    }
+    if (response.status === 400 && "action" in (data || {}) && (data as { action?: string }).action === "verify") {
+      const body = await response.json().catch(() => null)
+      if (body?.error === "auth") throw Error("bad-code")
     }
     if (!response.ok) throw Error(response.status === 429 ? "rate" : "request")
     return response.json()
@@ -63,6 +68,7 @@ export default function Journal({ params }: { params: { lang: string } }) {
     try { await action() } catch (e) {
       const reason = e instanceof Error ? e.message : ""
       setError(reason === "login" ? copy.verifyAgain
+        : reason === "bad-code" ? recovery.badCode
         : reason === "rate" ? copy.rateLimit
         : copy.actionFailed)
     } finally { setBusy(false) }
@@ -78,7 +84,7 @@ export default function Journal({ params }: { params: { lang: string } }) {
       } else {
         await request("POST", { action: "verify", email, code })
         setCode("")
-        await load()
+        await load().catch(e => { if (e.message !== "login") setStage("offline"); throw e })
       }
     })
   }
@@ -110,7 +116,7 @@ export default function Journal({ params }: { params: { lang: string } }) {
             <p>{copy.offline}</p>
             <div className="flex flex-wrap items-center gap-3">
               <Link href={`/${locale}/library/journaling#tonight`} className={button}>{copy.openTemplate}</Link>
-              <button className="underline" disabled={busy} onClick={() => void run(() => load())}>{copy.retry}</button>
+              <button className="underline" disabled={busy} onClick={() => void run(() => load().catch(e => { if (e.message !== "login") throw e }))}>{copy.retry}</button>
             </div>
           </section>
         )}

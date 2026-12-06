@@ -1,7 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import { journalLocale, reminderCopy } from "@/lib/journal-copy"
+import { journalLocale, reminderCopy, journalRecoveryCopy } from "@/lib/journal-copy"
 import { useEffect, useState, type FormEvent } from "react"
 
 type Frequency = "off" | "daily" | "weekdays"
@@ -10,6 +10,9 @@ type Settings = { frequency: Frequency; time: string; zone: string; writtenToday
 export default function JournalReminder({ lang, settings = false }: { lang: string; settings?: boolean }) {
   const locale = journalLocale(lang)
   const copy = reminderCopy[locale]
+  const recovery = journalRecoveryCopy[locale]
+  const [loadFailed, setLoadFailed] = useState(false)
+  const [loadAttempt, setLoadAttempt] = useState(0)
   const [zone] = useState(() => Intl.DateTimeFormat().resolvedOptions().timeZone)
   const [preferences, setPreferences] = useState<Settings | null>(null)
   const [frequency, setFrequency] = useState<Frequency>("off")
@@ -23,19 +26,20 @@ export default function JournalReminder({ lang, settings = false }: { lang: stri
     async function refresh() {
       try {
         const response = await fetch(url, { cache: "no-store", signal: controller.signal })
-        if (!response.ok) return
+        if (!response.ok) throw Error("reminder settings unavailable")
         const data: Settings = await response.json()
+        setLoadFailed(false)
         setPreferences(data)
         setFrequency(data.frequency)
         setTime(data.time)
-      } catch {}
+      } catch { if (!controller.signal.aborted) setLoadFailed(true) }
     }
     function refreshToday() {
       void fetch(url, { cache: "no-store", signal: controller.signal })
         .then(async response => {
           if (!response.ok) return
           const data: Settings = await response.json()
-          setPreferences(previous => previous ? { ...previous, writtenToday: data.writtenToday } : data)
+          setPreferences(previous => previous ? { ...previous, writtenToday: data.writtenToday } : null)
         }).catch(() => {})
     }
     void refresh()
@@ -46,7 +50,7 @@ export default function JournalReminder({ lang, settings = false }: { lang: stri
       window.removeEventListener("deepcalm:journal-changed", refreshToday)
       window.removeEventListener("focus", refreshToday)
     }
-  }, [url])
+  }, [url, loadAttempt])
 
   async function save(event: FormEvent) {
     event.preventDefault()
@@ -67,7 +71,16 @@ export default function JournalReminder({ lang, settings = false }: { lang: stri
     }
   }
 
-  if (!preferences) return null
+  if (!preferences) {
+    if (!settings || !loadFailed) return null
+    return (
+      <section className="rounded-xl border border-[#719486] p-4">
+        <h2 className="font-semibold">{copy.title}</h2>
+        <p role="status" className="mt-1 text-sm text-[#d6e8df]">{recovery.reminderUnavailable}</p>
+        <button type="button" className="min-h-11 underline" onClick={() => { setLoadFailed(false); setLoadAttempt(n => n + 1) }}>{recovery.retry}</button>
+      </section>
+    )
+  }
   const link = settings ? "#write-entry" : "/" + lang + "/journal#write-entry"
   return (
     <>
