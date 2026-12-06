@@ -2,15 +2,31 @@
 
 import { useState, useEffect, useRef } from "react"
 import { useLanguage } from "@/context/LanguageContext"
-import { Moon, Sun, Send, Sparkles, Download, X } from "lucide-react"
+import { Moon, Sun, Send, Sparkles, Download, X, Check, LockKeyhole, CloudMoon, CloudMoonRain, Leaf, Wind, Coffee, Smile, Droplet, Zap } from "lucide-react"
 import { toPng } from "html-to-image"
 import { QRCodeSVG } from "qrcode.react"
-import { checkinCopy } from "@/lib/checkin-copy"
+import { checkinCopy, checkinFormCopy } from "@/lib/checkin-copy"
 
 const LOCAL_ONLY = process.env.NEXT_PUBLIC_CHECKIN_LOCAL_ONLY === "1"
 const STORAGE_KEY = "deepcalm_checkins"
 const MOODS = ["calm", "anxious", "tired", "happy", "sad", "energetic"] as const
 const SLEEP_LEVELS = ["great", "okay", "poor"] as const
+const SLEEP_ICONS = { great: Moon, okay: CloudMoon, poor: CloudMoonRain }
+const MOOD_ICONS = { calm: Leaf, anxious: Wind, tired: Coffee, happy: Smile, sad: Droplet, energetic: Zap }
+const plainLabel = (value: string) => value.replace(/^[\p{Extended_Pictographic}\p{Emoji_Presentation}\uFE0E\uFE0F\u200D\s]+/u, "")
+const choiceClass = "relative flex min-h-[4rem] min-w-0 flex-col items-center justify-center gap-1.5 rounded-xl border px-2 py-2.5 text-center text-sm font-semibold leading-snug [overflow-wrap:anywhere] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#285a46]"
+
+function CheckinChoice({ selected, onSelect, icon: Icon, label }: { selected: boolean; onSelect: () => void; icon: typeof Moon; label: string }) {
+  return (
+    <button type="button" aria-pressed={selected} onClick={onSelect}
+      className={`${choiceClass} ${selected ? "border-[#245b46] bg-[#dceee2] text-[#15412f] ring-1 ring-inset ring-[#245b46]" : "border-[#c8d8cd] bg-[#fcfefd] text-[#29443a] hover:border-[#699781] hover:bg-[#f0f7f2]"}`}>
+      <Icon aria-hidden="true" className="size-5 shrink-0" strokeWidth={1.7} />
+      <span>{label}</span>
+      {selected && <Check aria-hidden="true" className="absolute right-1 top-1 size-3.5 rounded-full bg-[#245b46] p-0.5 text-white" strokeWidth={3} />}
+    </button>
+  )
+}
+
 const RECOMMENDED_PRODUCTS = [
   { key: "weightedBlanket", icon: "🛏️" },
   { key: "sunLamp", icon: "💡" },
@@ -21,6 +37,8 @@ const RECOMMENDED_PRODUCTS = [
 export default function DailyCheckin() {
   const { tt, locale } = useLanguage()
   const [intro, saved, reflection, storageError, subscriptionUnavailable, remove] = checkinCopy[locale]
+  const [formTitle, privacyLabel, saveHint, editLabel, cancelLabel] = checkinFormCopy[locale]
+  const [previous, setPrevious] = useState<{ sleep: string; mood: string } | null>(null)
   const [storageFailed, setStorageFailed] = useState(false)
   const [sleep, setSleep] = useState<string>("")
   const [mood, setMood] = useState<string>("")
@@ -60,11 +78,11 @@ export default function DailyCheckin() {
   }
 
   const getSleepLabel = (s: string) => {
-    return tt(`dailyCheckin.sleep${s.charAt(0).toUpperCase() + s.slice(1)}` as any)
+    return plainLabel(tt(`dailyCheckin.sleep${s.charAt(0).toUpperCase() + s.slice(1)}` as any))
   }
 
   const getMoodLabel = (m: string) => {
-    return tt(`dailyCheckin.mood${m.charAt(0).toUpperCase() + m.slice(1)}` as any)
+    return plainLabel(tt(`dailyCheckin.mood${m.charAt(0).toUpperCase() + m.slice(1)}` as any))
   }
 
   const handleCheckin = async () => {
@@ -78,6 +96,7 @@ export default function DailyCheckin() {
       return
     }
     setCheckedIn(true)
+    setPrevious(null)
     if (LOCAL_ONLY) return
     setCommentLoading(true)
 
@@ -183,7 +202,7 @@ export default function DailyCheckin() {
                 </span>
               </div>
 
-              <div className="flex items-center gap-4 mb-6">
+              <div className="flex flex-wrap items-center gap-3 mb-6">
                 <div className="flex items-center gap-2 px-3 py-1.5 bg-slate-100 rounded-full">
                   {sleep === "great" ? <Sun className="w-4 h-4 text-amber-500" /> : <Moon className="w-4 h-4 text-slate-500" />}
                   <span className="text-sm font-semibold text-slate-700">{getSleepLabel(sleep)}</span>
@@ -195,7 +214,10 @@ export default function DailyCheckin() {
               {LOCAL_ONLY ? (
                 <div className="rounded-xl border border-[#c9d9d0] bg-[#edf5ef] p-4 text-sm text-[#263e34]">
                   <p role="status">{reflection}</p>
-                  <button type="button" onClick={removeCheckin} className="mt-2 min-h-11 font-semibold text-[#214b3a] underline">{remove}</button>
+                  <div className="mt-2 flex flex-wrap gap-x-5">
+                    <button type="button" onClick={() => { setPrevious({sleep, mood}); setCheckedIn(false); setStorageFailed(false) }} className="min-h-11 font-semibold text-[#214b3a] underline">{editLabel}</button>
+                    <button type="button" onClick={removeCheckin} className="min-h-11 font-semibold text-[#214b3a] underline">{remove}</button>
+                  </div>
                   {storageFailed && <p role="alert" className="text-red-800">{storageError}</p>}
                 </div>
               ) : commentLoading ? (
@@ -384,67 +406,42 @@ export default function DailyCheckin() {
   }
 
   return (
-    <section id="daily-checkin" className="py-8">
-      <div className="max-w-lg mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="bg-[#f8fcf9] rounded-2xl shadow-xl border border-[#c9d9d0]">
-          <div className="p-6 sm:p-8">
-            <div className="text-center mb-8">
-              <h2 className="text-xl sm:text-2xl font-bold text-[#172a24] mb-2">
-                {tt("dailyCheckin.title")}
-              </h2>
-              <p className="text-sm font-medium text-[#354c42]">{LOCAL_ONLY ? intro : tt("dailyCheckin.subtitle")}</p>
+    <section id="daily-checkin" className="px-2 py-4 sm:px-5 sm:py-7">
+      <div className="mx-auto max-w-2xl overflow-hidden rounded-[1.6rem] border border-[#c8dbce] bg-white shadow-[0_14px_40px_-24px_rgba(27,69,50,.35)]">
+        <header className="border-b border-[#d0e1d5] bg-gradient-to-br from-[#e4f0e7] via-[#f3f8ef] to-[#fbf6eb] px-4 py-4 sm:px-7 sm:py-5">
+          <div className="flex items-start justify-between gap-3">
+            <Moon aria-hidden="true" className="size-9 shrink-0 rounded-xl bg-[#234b39] p-2 text-[#e7f6eb]" />
+            {LOCAL_ONLY && <p className="flex items-center gap-1.5 rounded-full border border-[#bed2c4] bg-white/75 px-2.5 py-1 text-xs font-medium text-[#294e40]">
+              <LockKeyhole aria-hidden="true" className="size-3.5 shrink-0" />{privacyLabel}
+            </p>}
+          </div>
+          <h2 className="mt-3 text-xl font-bold tracking-tight text-[#173a29] sm:text-2xl">{formTitle}</h2>
+          <p className="mt-1 text-sm leading-relaxed text-[#3c5649]">{LOCAL_ONLY ? intro : tt("dailyCheckin.subtitle")}</p>
+        </header>
+        <div className="space-y-4 px-3 py-4 sm:space-y-5 sm:px-7 sm:py-6">
+          <fieldset>
+            <legend className="mb-2 flex items-center gap-2 text-sm font-semibold text-[#214837]">
+              <span aria-hidden="true" className="grid size-6 place-items-center rounded-full bg-[#e7f0e8] text-xs">1</span>{tt("dailyCheckin.sleepLabel")}
+            </legend>
+            <div className="grid grid-cols-3 gap-2">
+              {SLEEP_LEVELS.map(s => <CheckinChoice key={s} selected={sleep === s} onSelect={() => setSleep(s)} icon={SLEEP_ICONS[s]} label={getSleepLabel(s)} />)}
             </div>
-
-            <div className="mb-8">
-              <p className="text-xs font-semibold text-[#486257] uppercase tracking-wider mb-3">{tt("dailyCheckin.sleepLabel")}</p>
-              <div className="flex gap-2">
-                {SLEEP_LEVELS.map((s) => (
-                  <button
-                    key={s}
-                    aria-pressed={sleep === s}
-                    onClick={() => setSleep(s)}
-                    className={`flex-1 px-3 py-2.5 rounded-xl text-sm font-bold transition-all duration-200 ${
-                      sleep === s
-                        ? "bg-[#c2f4df] text-[#132723] ring-2 ring-inset ring-[#4c7862]"
-                        : "bg-[#eaf2ec] text-[#243f34] hover:bg-[#dcece1]"
-                    }`}
-                  >
-                    {getSleepLabel(s)}
-                  </button>
-                ))}
-              </div>
+          </fieldset>
+          <fieldset>
+            <legend className="mb-2 flex items-center gap-2 text-sm font-semibold text-[#214837]">
+              <span aria-hidden="true" className="grid size-6 place-items-center rounded-full bg-[#e7f0e8] text-xs">2</span>{tt("dailyCheckin.moodLabel")}
+            </legend>
+            <div className="grid grid-cols-3 gap-2">
+              {MOODS.map(m => <CheckinChoice key={m} selected={mood === m} onSelect={() => setMood(m)} icon={MOOD_ICONS[m]} label={getMoodLabel(m)} />)}
             </div>
-
-            <div className="mb-8">
-              <p className="text-xs font-semibold text-[#486257] uppercase tracking-wider mb-3">{tt("dailyCheckin.moodLabel")}</p>
-              <div className="grid grid-cols-3 gap-2">
-                {MOODS.map((m) => (
-                  <button
-                    key={m}
-                    aria-pressed={mood === m}
-                    onClick={() => setMood(m)}
-                    className={`flex flex-col items-center gap-1 px-3 py-3 rounded-xl text-sm font-bold transition-all duration-200 ${
-                      mood === m
-                        ? "bg-[#c2f4df] text-[#132723] ring-2 ring-inset ring-[#4c7862]"
-                        : "bg-[#eaf2ec] text-[#243f34] hover:bg-[#dcece1]"
-                    }`}
-                  >
-                    <span className="text-lg">{getMoodEmoji(m)}</span>
-                    <span>{getMoodLabel(m)}</span>
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {storageFailed && <p role="alert" className="mb-3 text-sm text-red-800">{storageError}</p>}
-            <button
-              type="button"
-              onClick={handleCheckin}
-              disabled={!sleep || !mood}
-              className="w-full px-6 py-3 bg-[#214b3a] hover:bg-[#285a46] text-white text-sm font-bold rounded-xl transition-all duration-300 disabled:bg-[#e5ece7] disabled:text-[#53685d] disabled:shadow-none disabled:cursor-not-allowed shadow-lg"
-            >
-              {tt("dailyCheckin.checkinButton")}
+          </fieldset>
+          <div className="border-t border-[#dce8de] pt-3">
+            {storageFailed && <p role="alert" className="mb-2 text-sm text-red-800">{storageError}</p>}
+            <p className="mb-2.5 min-h-4 text-sm text-[#3c5649]" aria-live="polite">{(!sleep || !mood) && saveHint}</p>
+            <button type="button" onClick={handleCheckin} disabled={!sleep || !mood} className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#214b3a] px-3 py-2.5 text-sm font-bold text-white transition-colors hover:bg-[#285a46] disabled:bg-[#e5ece7] disabled:text-[#475e52] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#285a46]">
+              <Check aria-hidden="true" className="size-4 shrink-0" />{tt("dailyCheckin.checkinButton")}
             </button>
+            {previous && <button type="button" className="mt-2 min-h-11 font-semibold text-[#214b3a] underline" onClick={() => {setSleep(previous.sleep); setMood(previous.mood); setCheckedIn(true); setPrevious(null); setStorageFailed(false)}}>{cancelLabel}</button>}
           </div>
         </div>
       </div>
