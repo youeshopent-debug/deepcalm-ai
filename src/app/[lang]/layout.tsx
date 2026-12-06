@@ -1,3 +1,5 @@
+import "../globals.css";
+import { OrganizationJsonLd, WebsiteJsonLd } from "@/components/JsonLd";
 import AudioFloatingTray from "@/components/AudioFloatingTray";
 import BackgroundLayer from "@/components/BackgroundLayer";
 import FloatingCounselor from "@/components/FloatingCounselor";
@@ -43,6 +45,13 @@ export default function LangLayout({
 }) {
   const safeLocale: Locale = VALID_LOCALES.includes(lang as Locale) ? (lang as Locale) : 'zh'
   return (
+    <html lang={safeLocale}>
+      <head>
+        <meta name="google-adsense-account" content="ca-pub-9587418043365530" />
+        <WebsiteJsonLd />
+        <OrganizationJsonLd />
+      </head>
+      <body className="min-h-screen flex flex-col">
     <LanguageProvider initialLocale={safeLocale} key={lang}>
       <ThemeProvider>
         <div lang={safeLocale} className="dark min-h-screen bg-white/90 text-gray-900 has-[>main.short-home]:flex has-[>main.short-home]:min-h-dvh has-[>main.short-home]:flex-col [&:has([data-chat-expanded])_.chat-page-floaters]:hidden">
@@ -59,5 +68,7 @@ export default function LangLayout({
         </div>
       </ThemeProvider>
     </LanguageProvider>
+      </body>
+    </html>
   )
 }

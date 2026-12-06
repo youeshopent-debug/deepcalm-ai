@@ -23,7 +23,7 @@ export default function JournalingPractice({ locale, title, description, content
   content: TopicContent
   references: string[]
 }) {
-  const [library, practice, tag, tryTonight, blank, copy, source, paper, unwind, disclaimer] = words[locale] ?? words.en
+  const [library, practice, tag, tryTonight, , copy, source, paper, unwind, disclaimer] = words[locale] ?? words.en
   const template = moodJournalTemplate[locale]
   const blankText = template.lines.map((prompt, i) => `${i + 1}. ${prompt} ________`).join("\n")
   const lines = content.fitnessGuide.split("\n").filter(Boolean)
@@ -33,6 +33,7 @@ export default function JournalingPractice({ locale, title, description, content
     else if (!/^[1-3]\.\s/u.test(line)) groups[groups.length - 1]?.body.push(line)
     return groups
   }, []).filter(x => x.body.length)
+  const [example, ...followUp] = sections
   return (
     <main className="relative z-10 bg-[#f2f7f3] px-5 pb-14 pt-20 [[data-cookie-notice]+&]:pt-3 text-[#17352a] sm:px-8">
       <article className="mx-auto max-w-3xl break-words [overflow-wrap:anywhere]">
@@ -42,22 +43,27 @@ export default function JournalingPractice({ locale, title, description, content
           <p className="mt-3 text-sm leading-relaxed text-[#375e4e] sm:text-base">{description}</p>
           <span className="mt-3 inline-block rounded-full bg-[#dceee2] px-3 py-1 text-xs font-semibold text-[#224e3a]">{tag}</span>
         </header>
-        <section aria-labelledby="tonight" className="rounded-2xl border border-[#bacfc3] bg-white p-4 shadow-sm sm:p-6">
-          <h2 id="tonight" className="font-semibold sm:text-xl">{tryTonight}</h2>
-          <ol className="mt-2 divide-y divide-[#e3ede6]">
-            {prompts.map((prompt, i) => <li key={prompt} className="flex items-start gap-3 py-3 text-sm leading-relaxed"><span aria-hidden="true" className="grid size-7 shrink-0 place-items-center rounded-full bg-[#e6f2e9] text-xs font-bold text-[#224e3a]">0{i+1}</span><span className="pt-0.5">{prompt}</span></li>)}
-          </ol>
-          <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-[#dce8df] pt-4">
-            <CopyJournalTemplate text={blankText} label={template.copy} done={template.done} failed={template.failed} />
-            <a className="inline-flex min-h-11 items-center rounded-xl border border-[#769b85] px-4 py-2 text-sm font-semibold text-[#224d3a] hover:bg-[#e5f0e9] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2" href={`/${locale}/downloads/mood-journal.txt`} download>{template.download}</a>
-          </div>
-          <details className="mt-3 rounded-xl bg-[#e9f2eb] px-3 py-2 text-sm leading-relaxed">
-            <summary className="cursor-pointer font-semibold">{blank}</summary>
-            <p className="mt-2">{copy}</p>
-            <pre data-mood-template className="mt-2 whitespace-pre-wrap font-sans">{blankText}</pre>
-          </details>
-        </section>
-        {sections.map((s) => <section key={s.heading} className="mt-4 rounded-r-xl border-l-4 border-[#67977f] bg-[#e5f0e9] px-4 py-3">
+        <div className="grid gap-3 md:grid-cols-2">
+          <section aria-labelledby="tonight" className="min-w-0 rounded-2xl border border-[#bacfc3] bg-white p-4 shadow-sm sm:p-5">
+            <h2 id="tonight" className="scroll-mt-24 font-bold sm:text-xl">{tryTonight}</h2>
+            <p className="mt-2 text-sm text-[#375e4e]">{copy}</p>
+            <ol data-mood-template className="my-3 divide-y divide-[#d6e7dc] rounded-xl bg-[#edf5ef] px-3">
+              {template.lines.map((prompt, i) => <li key={prompt} className="flex items-baseline gap-2 py-2.5 text-sm leading-relaxed"><span aria-hidden="true" className="font-bold tabular-nums text-[#375e4e]">0{i+1}</span><span>{prompt}</span></li>)}
+            </ol>
+            <div className="flex flex-wrap items-center gap-2">
+              <CopyJournalTemplate text={blankText} label={template.copy} done={template.done} failed={template.failed} />
+              <a className="inline-flex min-h-11 items-center rounded-xl border border-[#769b85] px-4 py-2 text-sm font-semibold text-[#224d3a] hover:bg-[#e5f0e9] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2" href={`/${locale}/downloads/mood-journal.txt`} download>{template.download}</a>
+            </div>
+          </section>
+          {example && <section data-journal-example className="min-w-0 rounded-2xl border border-[#bacfc3] bg-[#e5f0e9] p-4 sm:p-5">
+            <h2 className="font-bold sm:text-xl">{example.heading}</h2>
+            {example.body.map(line => <p key={line} className="mt-2 text-sm leading-relaxed text-[#36584a]">{line}</p>)}
+            <ol className="mt-3 list-decimal space-y-2 border-t border-[#bacfc3] pt-3 ps-5 text-sm leading-relaxed text-[#17352a]">
+              {prompts.map(prompt => <li key={prompt}>{prompt}</li>)}
+            </ol>
+          </section>}
+        </div>
+        {followUp.map((s) => <section key={s.heading} className="mt-4 rounded-r-xl border-l-4 border-[#67977f] bg-[#e5f0e9] px-4 py-3">
           <h2 className="font-semibold">{s.heading}</h2>{s.body.map(line => <p key={line} className="mt-1 text-sm leading-relaxed text-[#36584a]">{line}</p>)}
         </section>)}
         <a href={`/${locale}/downloads/sleep-diary.csv`} download className="mt-5 inline-flex min-h-11 items-center text-sm font-semibold text-[#224d3a] underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">{template.sleep}</a>

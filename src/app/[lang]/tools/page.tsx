@@ -128,6 +128,16 @@ const calculatorCopy: Record<Locale, readonly [title: string, description: strin
   ]
 }
 
+const quickActions = {
+  zh: ["你现在想做什么？", "放松一下", "记下睡眠和心情", "算今晚几点上床"],
+  en: ["What would you like to do?", "Wind down", "Record sleep and mood", "Find a bedtime"],
+  ms: ["Apa yang ingin anda lakukan?", "Berehat seketika", "Catat tidur dan emosi", "Kira waktu masuk tidur"],
+  ja: ["今、何をしたいですか？", "ひと息つく", "睡眠と気分を記録", "就床時刻を計算"],
+  ko: ["지금 무엇을 하고 싶나요?", "잠깐 쉬기", "수면과 기분 기록", "취침 시각 계산"],
+  th: ["ตอนนี้อยากทำอะไร?", "ผ่อนคลายสักครู่", "จดการนอนและอารมณ์", "คำนวณเวลาขึ้นเตียง"],
+  es: ["¿Qué quieres hacer ahora?", "Relajarme un momento", "Registrar mi sueño y ánimo", "Calcular a qué hora acostarme"],
+} as const satisfies Record<Locale, readonly [string, string, string, string]>
+
 export function generateMetadata({ params, searchParams }: { params: { lang: Locale }; searchParams: { tool?: string } }) {
   const [title, description] = searchParams.tool === "checkin" ? (extraCopy[params.lang] ?? extraCopy.en) : (calculatorCopy[params.lang] ?? calculatorCopy.en)
   return {
@@ -148,16 +158,31 @@ export default function ToolsPage({ params, searchParams }: { params: { lang: Lo
   const mode = searchParams.tool === "checkin" ? "checkin" : "sleep"
   const [sleepTitle, , sleepHint] = calculatorCopy[locale] ?? calculatorCopy.en
   const [checkTitle, checkHint, heading, relax, relaxHint, mood, moodHint, sleep, diaryHint, cloudLiveLink] = extraCopy[locale] ?? extraCopy.en
+  const [intentTitle, relaxNow, logNow, calculateNow] = quickActions[locale] ?? quickActions.en
   const cards = [
     { href: `/${locale}/wind-down`, label: relax, hint: relaxHint, Icon: Moon, download: false },
     { href: `/${locale}/library/journaling`, label: mood, hint: moodHint, Icon: BookOpen, download: false },
     { href: `/${locale}/downloads/sleep-diary.csv`, label: sleep, hint: diaryHint, Icon: Download, download: true },
   ]
   return (
-    <main data-ambient-in-flow={mode === "checkin" ? "" : undefined} className="relative z-10 bg-[#f2f7f3] pb-8 pt-20 [[data-cookie-notice]+&]:pt-1">
+    <main data-ambient-in-flow="" className="relative z-10 bg-[#f2f7f3] pb-8 pt-20 [[data-cookie-notice]+&]:pt-1">
       <header className="mx-auto max-w-6xl px-4 pt-3 sm:px-6">
         <h1 className="max-w-2xl text-balance text-[1.55rem] font-bold leading-tight text-[#17352a] sm:text-3xl">{mode === "checkin" ? checkTitle : sleepTitle}</h1>
         <p className="mt-2 text-sm leading-relaxed text-[#375e4e]">{mode === "checkin" ? checkHint : sleepHint}</p>
+        <nav aria-label={intentTitle} className="mt-4">
+          <p className="text-sm font-semibold text-[#17352a]">{intentTitle}</p>
+          <ul data-tool-quick-actions className="mt-2 grid gap-2 sm:grid-cols-3">
+            {[
+              { title: relaxNow, href: `/${locale}/wind-down` },
+              { title: logNow, href: mode === "checkin" ? "#healing-toolbox" : `/${locale}/tools?tool=checkin#healing-toolbox` },
+              { title: calculateNow, href: mode === "sleep" ? "#healing-toolbox" : `/${locale}/tools#healing-toolbox` },
+            ].map(({href, title}) => <li key={title} className="min-w-0">
+              <Link href={href} prefetch={false} className="flex min-h-11 items-center justify-between gap-2 rounded-xl border border-[#a5c0b2] bg-white px-3 py-2 text-sm font-semibold leading-snug text-[#214b3a] hover:bg-[#e2f2e9] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
+                {title}<ArrowRight aria-hidden="true" className="size-4 shrink-0" />
+              </Link>
+            </li>)}
+          </ul>
+        </nav>
       </header>
       <HealingToolbox key={mode} initialTab={mode} linkTabs />
       <section aria-labelledby="more-free-tools" className="mx-auto max-w-6xl px-4 pb-5 text-[#17352a] sm:px-6">
