@@ -1,6 +1,5 @@
 import type { ReactNode } from "react"
-import "./globals.css"
-import HtmlLangSetter from "@/components/HtmlLangSetter"
+import "../globals.css"
 import { WebsiteJsonLd, OrganizationJsonLd } from "@/components/JsonLd"
 
 export const metadata = {
@@ -9,7 +8,7 @@ export const metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html>
+    <html lang="en">
       <head>
         {/* Keep ownership verification without starting any ad requests. */}
         <meta name="google-adsense-account" content="ca-pub-9587418043365530" />
@@ -18,7 +17,6 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       </head>
       <body className="min-h-screen flex flex-col">
         {children}
-        <HtmlLangSetter />
       </body>
     </html>
   )

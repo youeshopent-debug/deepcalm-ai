@@ -1,3 +1,4 @@
+import { coreGuides, guideLabels, guideSources, isCoreGuide } from "@/content/core-guides"
 import type { Locale } from "@/types"
 import { getAllSlugs, getTopicBySlug, getTopicContent } from "@/content/topics"
 import { getRecommendations } from "@/lib/recommendation-engine"
@@ -72,7 +73,7 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
   if (!topic) return {}
   const catName = CATEGORY_NAMES[topic.category]?.[locale] || topic.category
   const suffix = locale === "zh" ? "心理健康指南" : locale === "ms" ? "Panduan Kesihatan Mental" : locale === "ja" ? "メンタルヘルスガイド" : locale === "ko" ? "정신 건강 가이드" : locale === "th" ? "คู่มือสุขภาพจิต" : locale === "es" ? "Guía de Salud Mental" : "Mental Health Guide"
-  const guideCopy = slug === "journaling" ? journalPageCopy[locale] : slug === "sleep-hygiene" ? sleepHygieneGuide[locale] : slug === "insomnia" ? insomniaNotes[locale] : undefined
+  const guideCopy = isCoreGuide(slug) ? coreGuides[locale]?.[slug] : slug === "journaling" ? journalPageCopy[locale] : slug === "sleep-hygiene" ? sleepHygieneGuide[locale] : slug === "insomnia" ? insomniaNotes[locale] : undefined
   const description = guideCopy?.[1] ?? topic.description
   const seoTitle = guideCopy ? `${guideCopy[0]} | DeepCalm AI` : `${topic.title} | ${catName} ${suffix} - DeepCalm AI`
   return {
@@ -105,6 +106,33 @@ export default async function LibraryDetailPage({ params }: { params: Promise<{ 
   const locale = lang as Locale
   const topic = getTopicBySlug(slug, locale)
   if (!topic) notFound()
+
+  if (isCoreGuide(slug)) {
+    const [title, intro, practice, example, limit] = coreGuides[locale][slug]
+    const [practiceLabel, exampleLabel, toolLabel, sourceLabel] = guideLabels[locale]
+    const [sourceName, sourceUrl, toolPath] = guideSources[slug]
+    return (
+      <main data-ambient-in-flow className="relative z-10 mx-auto max-w-3xl px-4 pb-12 pt-24 sm:px-6">
+        <article data-core-guide={slug} className="break-words rounded-3xl border border-[#bacfc3] bg-[#f8fcf9] p-5 text-[#17352a] sm:p-9">
+          <h1 className="text-balance text-3xl font-bold leading-tight sm:text-4xl">{title}</h1>
+          <p className="mt-3 leading-relaxed text-[#375e4e]">{intro}</p>
+          <div className="mt-5 grid gap-3 sm:grid-cols-2">
+            <section className="min-w-0 rounded-2xl border border-[#bacfc3] bg-white p-4">
+              <h2 className="font-bold">{practiceLabel}</h2>
+              <p className="mt-2 leading-relaxed">{practice}</p>
+              <Link data-guide-tool href={`/${locale}/${toolPath}`} className="mt-3 inline-flex min-h-11 items-center font-semibold underline underline-offset-4">{toolLabel} →</Link>
+            </section>
+            <section className="min-w-0 rounded-2xl bg-[#e5f0e9] p-4">
+              <h2 className="font-bold">{exampleLabel}</h2>
+              <p className="mt-2 leading-relaxed">{example}</p>
+            </section>
+          </div>
+          <p className="mt-5 text-sm leading-relaxed text-[#375e4e]">{limit}</p>
+          <p className="mt-4 border-t border-[#bacfc3] pt-4 text-sm"><a data-guide-source className="font-semibold underline underline-offset-4" href={sourceUrl}>{sourceLabel}: {sourceName}</a></p>
+        </article>
+      </main>
+    )
+  }
 
   if (slug === "insomnia") {
     const [title, intro, recordTitle, recordNight, recordDay, sampleTitle, sample, helpTitle, help, download, source] = insomniaNotes[locale]
