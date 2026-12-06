@@ -9,3 +9,13 @@ export const checkinCopy = {
   th: ["เลือกว่าคืนที่แล้วนอนเป็นอย่างไรและตอนนี้รู้สึกอย่างไร บันทึกจะเก็บไว้เฉพาะในเบราว์เซอร์นี้","บันทึกในเบราว์เซอร์นี้แล้ว","บันทึกแล้ว เมื่อกลับมาดู ลองนึกถึงนิสัยเล็ก ๆ หนึ่งอย่างจากวันนี้ที่คุณอยากทำต่อ","เบราว์เซอร์นี้ไม่สามารถบันทึกข้อมูลได้ โปรดตรวจสอบการตั้งค่าพื้นที่จัดเก็บแล้วลองใหม่","ยังไม่เปิดให้สมัครรับอีเมล","ลบบันทึกนี้"],
   es: ["Elige cómo dormiste anoche y cómo te sientes ahora. El registro se guarda solo en este navegador.","Guardado en este navegador","Ya lo has anotado. Cuando vuelvas a leerlo, piensa en un pequeño hábito de hoy que te gustaría mantener.","Este navegador no pudo guardar tu registro. Revisa sus ajustes de almacenamiento y vuelve a intentarlo.","La suscripción por correo aún no está disponible.","Borrar este registro"],
 } as const satisfies Record<Locale, readonly [string,string,string,string,string,string]>
+
+export const checkinFormCopy = {
+  zh: ["今天的睡眠与心情","仅存本机浏览器","两项都选好后即可保存。","修改本次记录","取消修改"],
+  en: ["Today's sleep and mood","This browser only","Select both to save your check-in.","Edit this check-in","Cancel changes"],
+  ms: ["Tidur dan emosi hari ini","Pelayar ini sahaja","Pilih kedua-duanya untuk menyimpan catatan.","Sunting catatan ini","Batal perubahan"],
+  ja: ["今日の睡眠と気分","このブラウザーのみ","両方を選ぶと記録を保存できます。","この記録を編集","変更をキャンセル"],
+  ko: ["오늘의 수면과 기분","이 브라우저에만 저장","두 항목을 모두 선택하면 저장할 수 있어요.","이 기록 수정","변경 취소"],
+  th: ["การนอนและอารมณ์วันนี้","เฉพาะในเบราว์เซอร์นี้","เลือกทั้งสองข้อเพื่อบันทึก","แก้ไขบันทึกนี้","ยกเลิกการแก้ไข"],
+  es: ["Sueño y ánimo de hoy","Solo en este navegador","Elige las dos opciones para guardar el registro.","Editar este registro","Cancelar cambios"],
+} as const satisfies Record<Locale, readonly [string, string, string, string, string]>
