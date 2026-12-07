@@ -9,7 +9,7 @@ const nextConfig = {
   images: { unoptimized: true },
   async redirects() {
     return [
-      { source: "/:lang(zh|en|ms|ja|ko|th|es)/topic/work-stress", destination: "/:lang/library/work-stress", permanent: true },
+      { source: "/:lang(zh|en|ms|ja|ko|th|es)/topic/:slug(work-stress|panic-attack|generalized-anxiety|social-anxiety|napping|nightmare|rem-sleep|stress_management|burnout|deep-sleep|sleep-anxiety|stress-relief)", destination: "/:lang/library/:slug", permanent: true },
       {
         source: "/pdfs/:lang(zh|en|ms|ja|ko|th|es)/:slug([a-z0-9_-]+).pdf",
         destination: "/:lang/library/:slug/print",
