@@ -1,3 +1,4 @@
+import { coreGuides, guideLabels, guideSources, isCoreGuide } from "@/content/core-guides"
 import type { Locale } from "@/types"
 import { getAllSlugs, getTopicBySlug, getTopicContent } from "@/content/topics"
 import { notFound } from "next/navigation"
@@ -117,6 +118,24 @@ export default async function LibraryPrintPage({ params }: { params: Promise<{ l
   const topic = getTopicBySlug(slug, locale)
 
   if (!topic) notFound()
+
+  if (isCoreGuide(slug)) {
+    const [title, intro, action, example, limit] = coreGuides[locale][slug]
+    const [actionLabel, exampleLabel, , sourceLabel] = guideLabels[locale]
+    const [source, href] = guideSources[slug]
+    return (
+      <main lang={locale === "zh" ? "zh-Hans" : locale} className="mx-auto max-w-2xl space-y-4 p-6 text-black print:p-0">
+        <h1 className="text-2xl font-bold">{title}</h1>
+        <p>{intro}</p>
+        <h2 className="font-bold">{actionLabel}</h2>
+        <p>{action}</p>
+        <h2 className="font-bold">{exampleLabel}</h2>
+        <p>{example}</p>
+        <p>{limit}</p>
+        <p>{sourceLabel}: <a href={href}>{source}</a></p>
+      </main>
+    )
+  }
 
   const content = getTopicContent(slug, locale)
   const relatedSlugs = getRelatedSlugs(slug)
