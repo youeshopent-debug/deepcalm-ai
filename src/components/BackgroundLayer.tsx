@@ -21,6 +21,11 @@ const THEME_TO_VISUAL: Record<ThemeType, VisualTheme> = {
 
 export default function BackgroundLayer() {
   const pathname = usePathname()
+  if (/^\/(zh|en|ms|ja|ko|th|es)\/?$/.test(pathname ?? "")) {
+    // The home hero already displays the approved forest still. Do not mount
+    // an autoplaying background video behind it on either device type.
+    return <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 bg-[#10221c]" />
+  }
   if (/^\/(zh|en|ms|ja|ko|th|es)\/sanctuary\/?$/.test(pathname ?? "")) {
     return <SanctuaryBackdrop />
   }
