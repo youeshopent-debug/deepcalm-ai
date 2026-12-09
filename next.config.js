@@ -9,7 +9,7 @@ const nextConfig = {
   images: { unoptimized: true },
   async redirects() {
     return [
-      { source: "/:lang(zh|en|ms|ja|ko|th|es)/topic/:slug(work-stress|panic-attack|generalized-anxiety|social-anxiety|napping|nightmare|rem-sleep|stress_management|burnout|deep-sleep|sleep-anxiety|stress-relief)", destination: "/:lang/library/:slug", permanent: true },
+      { source: "/:lang(zh|en|ms|ja|ko|th|es)/topic/:slug(work-stress|panic-attack|generalized-anxiety|social-anxiety|napping|nightmare|rem-sleep|stress_management|burnout|deep-sleep|sleep-anxiety|stress-relief|boundaries|break-up|co-dependency|communication|family-conflict|parenting|trust|exam-nerves|health-anxiety|anxiety_depression|mood-tracking|resilience|emotional-regulation|anger-management|gratitude|friendship|bereavement|loss)", destination: "/:lang/library/:slug", permanent: true },
       {
         source: "/pdfs/:lang(zh|en|ms|ja|ko|th|es)/:slug([a-z0-9_-]+).pdf",
         destination: "/:lang/library/:slug/print",
