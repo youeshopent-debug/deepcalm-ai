@@ -9,6 +9,7 @@ const nextConfig = {
   images: { unoptimized: true },
   async redirects() {
     return [
+      { source: "/:lang(en|ms|es)/topic/:slug(body-image|comparison|impostor-syndrome|perfectionism|self-compassion|self-esteem)", destination: "/:lang/library/:slug", permanent: true },
       { source: "/:lang(zh|en|ms|ja|ko|th|es)/topic/:slug(work-stress|panic-attack|generalized-anxiety|social-anxiety|napping|nightmare|rem-sleep|stress_management|burnout|deep-sleep|sleep-anxiety|stress-relief|boundaries|break-up|co-dependency|communication|family-conflict|parenting|trust|exam-nerves|health-anxiety|anxiety_depression|mood-tracking|resilience|emotional-regulation|anger-management|gratitude|friendship|bereavement|loss|belonging|isolation|social-skills|solitude|circadian-rhythm|circadian_rhythm_deep)", destination: "/:lang/library/:slug", permanent: true },
       {
         source: "/pdfs/:lang(zh|en|ms|ja|ko|th|es)/:slug([a-z0-9_-]+).pdf",
