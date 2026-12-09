@@ -1,4 +1,7 @@
 import type { Locale } from "@/types"
+import { lifeStageGuideCopy, lifeStageGuideSources } from "./life-stage-guides"
+import { lossSpecificCopy, lossSpecificSources } from "./loss-specific-guides"
+import { mindfulnessSpecificCopy, mindfulnessSpecificSources } from "./mindfulness-specific-guides"
 import { selfWorthGuideCopy, selfWorthGuideSources } from "./self-worth-guides"
 import { timingGuideCopy, timingGuideSources } from "./sleep-timing-guides"
 import { socialGuideCopy, socialGuideSources } from "./social-guides"
@@ -158,17 +161,28 @@ export const coreGuides: Record<Locale, Record<GuideSlug, Guide>> = {
   },
 }
 
-type SelfWorthSlug = keyof typeof selfWorthGuideSources
-const localizedSelfWorth: Partial<Record<Locale, Record<SelfWorthSlug, Guide>>> = selfWorthGuideCopy
+type GuideSource = readonly [string, string, string]
+type Localized<T extends string> = Partial<Record<Locale, Partial<Record<T, Guide>>>>
+
+function findLocalized<T extends string>(
+  locale: Locale,
+  slug: string,
+  sources: Record<T, GuideSource>,
+  variants: Localized<T>,
+) {
+  if (!Object.prototype.hasOwnProperty.call(sources, slug)) return undefined
+  const key = slug as T
+  const copy = variants[locale]?.[key]
+  return copy ? { copy, source: sources[key] } : undefined
+}
 
 export function findEditorialGuide(locale: Locale, slug: string) {
   if (isCoreGuide(slug)) {
     const copy = coreGuides[locale]?.[slug]
     return copy ? { copy, source: guideSources[slug] } : undefined
   }
-  if (Object.prototype.hasOwnProperty.call(selfWorthGuideSources, slug)) {
-    const key = slug as SelfWorthSlug
-    const copy = localizedSelfWorth[locale]?.[key]
-    return copy ? { copy, source: selfWorthGuideSources[key] } : undefined
-  }
+  return findLocalized(locale, slug, selfWorthGuideSources, selfWorthGuideCopy)
+    ?? findLocalized(locale, slug, lifeStageGuideSources, lifeStageGuideCopy)
+    ?? findLocalized(locale, slug, lossSpecificSources, lossSpecificCopy)
+    ?? findLocalized(locale, slug, mindfulnessSpecificSources, mindfulnessSpecificCopy)
 }
