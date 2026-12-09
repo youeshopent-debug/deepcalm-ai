@@ -1,4 +1,4 @@
-import { coreGuides, guideLabels, guideSources, isCoreGuide } from "@/content/core-guides"
+import { findEditorialGuide, guideLabels } from "@/content/core-guides"
 import type { Locale } from "@/types"
 import { getAllSlugs, getTopicBySlug, getTopicContent } from "@/content/topics"
 import { notFound } from "next/navigation"
@@ -119,10 +119,11 @@ export default async function LibraryPrintPage({ params }: { params: Promise<{ l
 
   if (!topic) notFound()
 
-  if (isCoreGuide(slug)) {
-    const [title, intro, action, example, limit] = coreGuides[locale][slug]
+  const editorial = findEditorialGuide(locale, slug)
+  if (editorial) {
+    const [title, intro, action, example, limit] = editorial.copy
     const [actionLabel, exampleLabel, , sourceLabel] = guideLabels[locale]
-    const [source, href] = guideSources[slug]
+    const [source, href] = editorial.source
     return (
       <main lang={locale === "zh" ? "zh-Hans" : locale} className="mx-auto max-w-2xl space-y-4 p-6 text-black print:p-0">
         <h1 className="text-2xl font-bold">{title}</h1>

@@ -1,4 +1,8 @@
 import type { Locale } from "@/types"
+import { lifeStageGuideCopy, lifeStageGuideSources } from "./life-stage-guides"
+import { lossSpecificCopy, lossSpecificSources } from "./loss-specific-guides"
+import { mindfulnessSpecificCopy, mindfulnessSpecificSources } from "./mindfulness-specific-guides"
+import { selfWorthGuideCopy, selfWorthGuideSources } from "./self-worth-guides"
 import { timingGuideCopy, timingGuideSources } from "./sleep-timing-guides"
 import { socialGuideCopy, socialGuideSources } from "./social-guides"
 import { qualityGuideCopy, qualityGuideSources } from "./dec09-guides"
@@ -155,4 +159,30 @@ export const coreGuides: Record<Locale, Record<GuideSlug, Guide>> = {
     "sleep-anxiety": ["¿Te preocupa no dormir? Anota una preocupación", "Separa lo que puedes planear de lo que no puedes resolver esta noche. Es un ejercicio, no una garantía de que te dormirás.", "Antes de acostarte, elige una preocupación. Anota qué pasó, cómo te sientes y un paso pequeño para mañana. No hace falta resolverlo en la cama.", "Si temes olvidar unos documentos, escribe «mirar la lista de la puerta antes de salir» y deja la lista junto a las llaves.", "Si escribir aumenta la tensión, para. Si la preocupación sigue afectando al sueño o al día a día, considera consultar a un profesional."],
     "stress-relief": ["¿Sientes estrés? Haz una pausa breve", "Deja lo que estás haciendo y prueba a respirar con suavidad. No hace falta contener el aire, forzar una respiración profunda ni seguir un ritmo fijo.", "Siéntate con los pies apoyados. Inspira y espira suavemente a un ritmo cómodo. Si te incomoda, para o nota solo el contacto de los pies con el suelo.", "Antes de la próxima llamada, deja el teléfono un momento y apunta lo primero que quieres decir.", "Es un ejercicio breve de relajación, no un tratamiento. Si el estrés sigue afectando tu vida diaria, considera consultar a un profesional."],
   },
+}
+
+type GuideSource = readonly [string, string, string]
+type Localized<T extends string> = Partial<Record<Locale, Partial<Record<T, Guide>>>>
+
+function findLocalized<T extends string>(
+  locale: Locale,
+  slug: string,
+  sources: Record<T, GuideSource>,
+  variants: Localized<T>,
+) {
+  if (!Object.prototype.hasOwnProperty.call(sources, slug)) return undefined
+  const key = slug as T
+  const copy = variants[locale]?.[key]
+  return copy ? { copy, source: sources[key] } : undefined
+}
+
+export function findEditorialGuide(locale: Locale, slug: string) {
+  if (isCoreGuide(slug)) {
+    const copy = coreGuides[locale]?.[slug]
+    return copy ? { copy, source: guideSources[slug] } : undefined
+  }
+  return findLocalized(locale, slug, selfWorthGuideSources, selfWorthGuideCopy)
+    ?? findLocalized(locale, slug, lifeStageGuideSources, lifeStageGuideCopy)
+    ?? findLocalized(locale, slug, lossSpecificSources, lossSpecificCopy)
+    ?? findLocalized(locale, slug, mindfulnessSpecificSources, mindfulnessSpecificCopy)
 }

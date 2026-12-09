@@ -1,4 +1,4 @@
-import { coreGuides, guideLabels, guideSources, isCoreGuide } from "@/content/core-guides"
+import { findEditorialGuide, guideLabels } from "@/content/core-guides"
 import type { Locale } from "@/types"
 import { getAllSlugs, getTopicBySlug, getTopicContent } from "@/content/topics"
 import { getRecommendations } from "@/lib/recommendation-engine"
@@ -73,7 +73,7 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
   if (!topic) return {}
   const catName = CATEGORY_NAMES[topic.category]?.[locale] || topic.category
   const suffix = locale === "zh" ? "心理健康指南" : locale === "ms" ? "Panduan Kesihatan Mental" : locale === "ja" ? "メンタルヘルスガイド" : locale === "ko" ? "정신 건강 가이드" : locale === "th" ? "คู่มือสุขภาพจิต" : locale === "es" ? "Guía de Salud Mental" : "Mental Health Guide"
-  const guideCopy = isCoreGuide(slug) ? coreGuides[locale]?.[slug] : slug === "journaling" ? journalPageCopy[locale] : slug === "sleep-hygiene" ? sleepHygieneGuide[locale] : slug === "insomnia" ? insomniaNotes[locale] : undefined
+  const guideCopy = findEditorialGuide(locale, slug)?.copy ?? (slug === "journaling" ? journalPageCopy[locale] : slug === "sleep-hygiene" ? sleepHygieneGuide[locale] : slug === "insomnia" ? insomniaNotes[locale] : undefined)
   const description = guideCopy?.[1] ?? topic.description
   const seoTitle = guideCopy ? `${guideCopy[0]} | DeepCalm AI` : `${topic.title} | ${catName} ${suffix} - DeepCalm AI`
   return {
@@ -107,10 +107,11 @@ export default async function LibraryDetailPage({ params }: { params: Promise<{ 
   const topic = getTopicBySlug(slug, locale)
   if (!topic) notFound()
 
-  if (isCoreGuide(slug)) {
-    const [title, intro, practice, example, limit] = coreGuides[locale][slug]
+  const editorial = findEditorialGuide(locale, slug)
+  if (editorial) {
+    const [title, intro, practice, example, limit] = editorial.copy
     const [practiceLabel, exampleLabel, toolLabel, sourceLabel] = guideLabels[locale]
-    const [sourceName, sourceUrl, toolPath] = guideSources[slug]
+    const [sourceName, sourceUrl, toolPath] = editorial.source
     return (
       <main data-ambient-in-flow className="relative z-10 mx-auto max-w-3xl px-4 pb-12 pt-24 sm:px-6">
         <article data-core-guide={slug} className="break-words rounded-3xl border border-[#bacfc3] bg-[#f8fcf9] p-5 text-[#17352a] sm:p-9">
