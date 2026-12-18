@@ -19,25 +19,6 @@ const CATEGORY_NAMES: Record<string, Record<Locale, string>> = {
 }
 
 /** 每个类别的渐变背景 — 从深到浅的径向渐变，确保文字可读 */
-const CATEGORY_GRADIENTS: Record<string, string> = {
-  sleep: "bg-gradient-to-br from-indigo-600/20 via-indigo-500/5 to-purple-600/10",
-  anxiety: "bg-gradient-to-br from-rose-600/20 via-rose-500/5 to-orange-600/10",
-  grief_loss: "bg-gradient-to-br from-slate-600/20 via-zinc-500/5 to-zinc-600/10",
-  loneliness: "bg-gradient-to-br from-sky-600/20 via-sky-500/5 to-teal-600/10",
-  self_worth: "bg-gradient-to-br from-emerald-600/20 via-emerald-500/5 to-teal-600/10",
-  relationships: "bg-gradient-to-br from-pink-600/20 via-pink-500/5 to-rose-600/10",
-  identity: "bg-gradient-to-br from-violet-600/20 via-violet-500/5 to-blue-600/10",
-  mindfulness: "bg-gradient-to-br from-amber-600/20 via-amber-500/5 to-yellow-600/10",
-  emotional_health: "bg-gradient-to-br from-red-600/20 via-red-500/5 to-rose-600/10",
-}
-
-/** 每个类别的 glow 色值用于按钮和装饰 */
-const CATEGORY_GLOW: Record<string, string> = {
-  sleep: "indigo-400", anxiety: "rose-400", grief_loss: "slate-400",
-  loneliness: "sky-400", self_worth: "emerald-400", relationships: "pink-400",
-  identity: "violet-400", mindfulness: "amber-400", emotional_health: "red-400",
-}
-
 interface LibraryCardProps {
   slug: string
   title: string
@@ -66,8 +47,6 @@ const COUNSEL_LABEL: Record<Locale, string> = {
 
 export default function LibraryCard({ slug, title, hook, description, category, locale, articleLocale = locale, onStartMeditation, onStartCounseling }: LibraryCardProps) {
   const catName = CATEGORY_NAMES[category]?.[locale] || category
-  const gradient = CATEGORY_GRADIENTS[category] || "bg-gradient-to-br from-nord-accent/20 to-nord-accent/5"
-  const glow = CATEGORY_GLOW[category] || "nord-accent"
   const displayTitle = hook || title
 
   const handleMeditation = (e: React.MouseEvent) => {
@@ -83,98 +62,26 @@ export default function LibraryCard({ slug, title, hook, description, category, 
   }
 
   return (
-    <motion.div
-      initial={false}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-40px" }}
-      transition={{ duration: 0.4, ease: "easeOut" }}
-      className="group h-full"
-    >
-      <div
-        className={`relative h-full rounded-2xl overflow-hidden ${gradient}
-          border border-white/10 hover:border-white/20
-          backdrop-blur-xl bg-white/[0.02]
-          transition-all duration-500 ease-out
-          hover:shadow-[0_20px_60px_-15px_rgba(0,0,0,0.5)]
-          hover:-translate-y-1
-          flex flex-col`}
-      >
-        {/* 顶部装饰光晕 */}
-        <div className={`absolute -top-20 -right-20 w-40 h-40 rounded-full bg-${glow}/10 blur-3xl pointer-events-none`} />
-        <div className={`absolute -bottom-10 -left-10 w-24 h-24 rounded-full bg-${glow}/5 blur-2xl pointer-events-none`} />
-
-        {/* 图标与类目标签 */}
-        <div className="relative z-10 p-5 pb-3">
-          <div className="flex items-center gap-3 mb-3">
-            <TopicIcon category={category} className="w-10 h-10 shrink-0" />
-            <span className="text-[10px] font-semibold text-nord-accent uppercase tracking-[0.2em]">
-              {catName}
-            </span>
+    <motion.div initial={false} className="group h-full">
+      <article className="relative flex h-full flex-col rounded-2xl border border-[#bacfc3] bg-[#f8fcf9] text-[#17352a] shadow-sm transition-shadow hover:shadow-md">
+        <div className="p-5 pb-3">
+          <div className="mb-3 flex items-center gap-3">
+            <TopicIcon category={category} className="h-10 w-10 shrink-0" />
+            <span className="text-xs font-semibold text-[#375e4e]">{catName}</span>
           </div>
-
-          {/* 标题 */}
-          <h3 className="text-base font-bold text-nord-text leading-snug mb-2 line-clamp-2">
-            {displayTitle}
-          </h3>
-
-          {/* 描述 */}
-          <p className="text-sm text-nord-text/50 leading-relaxed line-clamp-3">
-            {description}
-          </p>
+          <h3 className="mb-2 break-words text-lg font-bold leading-snug">{displayTitle}</h3>
+          <p className="text-sm leading-relaxed text-[#375e4e]">{description}</p>
         </div>
-
-        {/* 底部操作区 — 始终保持底部对齐 */}
-        <div className="relative z-10 mt-auto p-5 pt-3 space-y-2.5">
-          {/* 双快捷按钮 — 1分钟呼吸 + AI 导师咨询 */}
-          <div className="grid grid-cols-2 gap-2">
-            {onStartMeditation && (
-              <button
-                onClick={handleMeditation}
-                className={`flex items-center justify-center gap-1.5 px-3 py-2.5
-                  bg-gradient-to-r from-nord-accent to-nord-accent/80
-                  hover:from-nord-accent/90 hover:to-nord-accent/70
-                  text-white text-xs font-semibold
-                  rounded-xl shadow-lg shadow-nord-accent/20
-                  hover:shadow-xl hover:shadow-nord-accent/30
-                  hover:scale-[1.02] active:scale-[0.98]
-                  transition-all duration-300 ease-out`}
-              >
-                <Wind className="w-4 h-4 shrink-0" />
-                <span className="truncate">{BREATH_LABEL[locale] || BREATH_LABEL.en}</span>
-              </button>
-            )}
-
-            {onStartCounseling && (
-              <button
-                onClick={handleCounseling}
-                className={`flex items-center justify-center gap-1.5 px-3 py-2.5
-                  bg-white/5 hover:bg-white/10
-                  border border-white/15 hover:border-white/30
-                  text-nord-text/80 hover:text-nord-text
-                  text-xs font-semibold
-                  rounded-xl
-                  hover:scale-[1.02] active:scale-[0.98]
-                  transition-all duration-300 ease-out`}
-              >
-                <MessageCircleHeart className="w-4 h-4 shrink-0" />
-                <span className="truncate">{COUNSEL_LABEL[locale] || COUNSEL_LABEL.en}</span>
-              </button>
-            )}
-          </div>
-
-          {/* 阅读入口 — 次要操作 */}
-          <Link
-            href={`/${articleLocale}/library/${slug}`}
-            className="flex items-center justify-between text-xs text-nord-text/40 group-hover:text-nord-text/60 transition-colors duration-300 px-1 pt-1"
-          >
-            <span className="flex items-center gap-1.5">
-              <BookOpen className="w-3.5 h-3.5" />
-              {READ_LABEL[locale] || READ_LABEL.en}{articleLocale !== locale && " (English)"}
-            </span>
-            <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform duration-300" />
+        <div className="mt-auto space-y-3 p-5 pt-3">
+          <Link href={`/${articleLocale}/library/${slug}`} className="flex min-h-11 items-center justify-between gap-2 rounded-xl bg-[#215640] px-3 py-2 text-sm font-semibold text-white hover:bg-[#173f30] focus-visible:outline focus-visible:outline-offset-2 focus-visible:outline-[#215640]">
+            <span className="flex items-center gap-2"><BookOpen className="h-4 w-4 shrink-0" />{READ_LABEL[locale] || READ_LABEL.en}{articleLocale !== locale && " (English)"}</span><ArrowRight className="h-4 w-4 shrink-0" />
           </Link>
+          {(onStartMeditation || onStartCounseling) && <div className="grid grid-cols-2 gap-2">
+            {onStartMeditation && <button onClick={handleMeditation} className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-[#bacfc3] bg-white px-2 py-2 text-center text-xs font-semibold leading-normal text-[#17352a] hover:bg-[#e5f0e9]"><Wind className="h-4 w-4 shrink-0" />{BREATH_LABEL[locale] || BREATH_LABEL.en}</button>}
+            {onStartCounseling && <button onClick={handleCounseling} className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-[#bacfc3] bg-white px-2 py-2 text-center text-xs font-semibold leading-normal text-[#17352a] hover:bg-[#e5f0e9]"><MessageCircleHeart className="h-4 w-4 shrink-0" />{COUNSEL_LABEL[locale] || COUNSEL_LABEL.en}</button>}
+          </div>}
         </div>
-      </div>
+      </article>
     </motion.div>
   )
 }
