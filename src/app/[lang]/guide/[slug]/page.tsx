@@ -38,8 +38,8 @@ export default async function GuideDetailPage({ params }: { params: Promise<{ la
   const dict = getDict(locale as Locale)
   const labels = guideLabels[locale]
   return (
-    <main className="min-h-screen bg-slate-50">
-      <article className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+    <main data-ambient-in-flow className="relative z-10 min-h-screen px-4 pb-12 pt-24 sm:px-6">
+      <article className="mx-auto max-w-3xl break-words rounded-3xl border border-[#bacfc3] bg-[#f8fcf9] p-5 shadow-lg sm:p-9">
         <Link href={`/${lang}/guide`} className="inline-flex items-center gap-2 text-blue-700 hover:text-blue-800 mb-8">
           <ArrowLeft className="w-4 h-4" /> {dict.guide.backToList}
         </Link>
