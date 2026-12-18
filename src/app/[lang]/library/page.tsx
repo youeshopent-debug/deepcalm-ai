@@ -1,5 +1,9 @@
 import type { Locale } from "@/types"
-import { getTopics, getTopicsByCategory } from "@/content/topics"
+import { getTopics } from "@/content/topics"
+import { findEditorialGuide, libraryEditionLocale } from "@/content/core-guides"
+import { insomniaNotes } from "@/content/insomnia-localized"
+import { sleepHygieneGuide } from "@/content/sleep-hygiene-localized"
+import { journalPageCopy } from "@/content/journaling-localized"
 import { getDict, tt } from "@/lib/getDict"
 import Breadcrumb from "@/components/Breadcrumb"
 import LibraryFilterableGrid from "@/components/LibraryFilterableGrid"
@@ -59,15 +63,21 @@ export default async function LibraryPage({ params }: { params: Promise<{ lang: 
   const dict = getDict(locale)
   const [libraryName, topicLabel, introText] = intro[locale] ?? intro.en
 
-  const allTopics = getTopics(locale)
+  const fallbackNotice: Record<Locale,string> = {"zh":"暂未提供本地化正文的主题会明确标注，并打开英文版本。","en":"Topics without a localized article are marked and open the English edition.","ms":"Topik yang belum mempunyai artikel setempat dilabel dan dibuka dalam bahasa Inggeris.","ja":"翻訳済みの本文がないテーマには表示があり、英語版が開きます。","ko":"현지 언어 본문이 없는 주제는 표시되며 영어판으로 연결됩니다.","th":"หัวข้อที่ยังไม่มีบทความภาษาไทยจะมีป้ายระบุและเปิดฉบับภาษาอังกฤษ","es":"Los temas aún no disponibles en este idioma están marcados y abren la versión inglesa."}
+  const allTopics = getTopics(locale).map(topic=>{
+    const edition=libraryEditionLocale(locale,topic.slug)
+    const copy=edition===locale ? (findEditorialGuide(locale,topic.slug)?.copy ?? (topic.slug==="insomnia" ? insomniaNotes[locale] : topic.slug==="sleep-hygiene" ? sleepHygieneGuide[locale] : topic.slug==="journaling" ? journalPageCopy[locale] : undefined)) : undefined
+    return {...topic, title:copy?.[0] ?? topic.title, hook:undefined, description:copy?.[1] ?? fallbackNotice[locale]}
+  })
+  const articleLocales=Object.fromEntries(allTopics.map(topic=>[topic.slug,libraryEditionLocale(locale,topic.slug)]))
   const topicCount = allTopics.length
   const categoriesWithTopics = CATEGORY_ORDER
-    .map((cat) => ({ cat, topics: getTopicsByCategory(cat, locale) }))
+    .map((cat) => ({ cat, topics: allTopics.filter(topic=>topic.category===cat) }))
     .filter(({ topics }) => topics.length > 0)
 
   const categories = CATEGORY_ORDER
     .map((cat) => {
-      const topics = getTopicsByCategory(cat, locale)
+      const topics = allTopics.filter(topic=>topic.category===cat)
       return {
         slug: cat,
         icon: categoryIcon[cat] || "📖",
@@ -78,7 +88,7 @@ export default async function LibraryPage({ params }: { params: Promise<{ lang: 
     .filter((c) => c.count > 0)
 
   return (
-    <div className="min-h-screen bg-nord-bg">
+    <div data-ambient-in-flow className="relative z-10 min-h-screen bg-nord-bg">
       <section className="py-20 sm:py-28 relative">
         <div className="absolute inset-0 bg-gradient-to-b from-nord-card/50 via-nord-bg to-nord-bg pointer-events-none" />
 
@@ -102,6 +112,7 @@ export default async function LibraryPage({ params }: { params: Promise<{ lang: 
               <p className="text-[#e7f0eb] max-w-2xl mx-auto leading-relaxed">
                 {introText}
               </p>
+              {Object.values(articleLocales).some(edition=>edition!==locale) && <p className="mt-2 text-sm text-[#d6e8df]">{fallbackNotice[locale]}</p>}
             </header>
           </div>
 
@@ -110,6 +121,7 @@ export default async function LibraryPage({ params }: { params: Promise<{ lang: 
             allTopics={allTopics}
             categoriesWithTopics={categoriesWithTopics}
             locale={locale}
+            articleLocales={articleLocales}
           />
         </div>
       </section>

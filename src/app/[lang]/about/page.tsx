@@ -1,6 +1,5 @@
-import { editorialCopy } from "@/lib/editorial-copy"
-import { getDict } from "@/lib/getDict"
-import TechArchSection from "@/components/TechArchSection"
+import { editorialCopy, publicEditorial } from "@/lib/editorial-copy"
+import Link from "next/link"
 import type { Locale } from "@/types"
 
 const locales: Locale[] = ["zh", "en", "ms", "ja", "ko", "th", "es"]
@@ -12,13 +11,12 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }) {
   const { lang } = await params
   const locale = lang as Locale
-  const dict = getDict(locale)
   const suffix = locale === "zh" ? "关于我们" : locale === "ms" ? "Tentang Kami" : locale === "ja" ? "私たちについて" : locale === "ko" ? "소개" : locale === "th" ? "เกี่ยวกับเรา" : locale === "es" ? "Sobre Nosotros" : "About Us"
-  const rawTitle = dict.about?.meta_title || "About DeepCalm AI"
+  const rawTitle = (publicEditorial[locale] ?? publicEditorial.en)[0]
   const seoTitle = rawTitle.includes("DeepCalm") ? `${rawTitle} | ${suffix}` : `${rawTitle} | ${suffix} - DeepCalm AI`
   return {
     title: seoTitle,
-    description: dict.about?.meta_desc || "Learn about DeepCalm AI",
+    description: (publicEditorial[locale] ?? publicEditorial.en)[1],
     metadataBase: new URL("https://deepcalm-ai.com"),
     alternates: {
       canonical: `https://deepcalm-ai.com/${lang}/about`,
@@ -34,30 +32,28 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
     },
     openGraph: {
       title: seoTitle,
-      description: dict.about?.meta_desc || "Learn about DeepCalm AI",
+      description: (publicEditorial[locale] ?? publicEditorial.en)[1],
     },
   }
 }
 
 export default async function AboutPage({ params }: { params: Promise<{ lang: string }> }) {
   const { lang } = await params
-  const dict = getDict(lang as Locale)
-  const d = dict.about || {}
+  const d = publicEditorial[lang as Locale] ?? publicEditorial.en
   const copy = editorialCopy[lang as Locale] ?? editorialCopy.en
 
   const sections = [
-    { title: d.section1_title, desc: d.section1_desc },
-    { title: d.section2_title, desc: d.section2_desc },
-    { title: d.section3_title, desc: d.section3_desc },
-    { title: d.section4_title, desc: d.section4_desc },
+    { title: d[2], desc: d[3] },
+    { title: d[4], desc: d[5] },
+    { title: d[6], desc: d[7] },
   ]
 
   return (
     <main className="min-h-screen bg-dc-deep text-dc-text">
       <section className="relative px-4 pt-20 pb-12 text-center">
         <div className="max-w-3xl mx-auto glass rounded-2xl p-6 sm:p-10 border border-dc-border/40">
-          <h1 className="text-4xl sm:text-5xl font-bold mb-6">{d.hero_title}</h1>
-          <p className="text-lg text-dc-muted/80 leading-relaxed">{d.hero_desc}</p>
+          <h1 className="text-4xl sm:text-5xl font-bold mb-6">{d[0]}</h1>
+          <p className="text-lg text-dc-muted/80 leading-relaxed">{d[1]}</p>
         </div>
       </section>
 
@@ -81,7 +77,7 @@ export default async function AboutPage({ params }: { params: Promise<{ lang: st
         </div>
       </section>
 
-      <TechArchSection dict={dict} />
+      <section className="mx-auto max-w-4xl px-4 pb-12"><Link className="font-semibold underline underline-offset-4" href={`/${lang}/editorial-policy`}>{copy.editorial}</Link></section>
     </main>
   )
 }

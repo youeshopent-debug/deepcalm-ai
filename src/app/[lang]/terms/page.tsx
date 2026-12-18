@@ -54,7 +54,7 @@ export default async function TermsPage({ params }: { params: Promise<{ lang: st
   const disclaimerKeywords = ["免责", "Disclaimer", "penafian", "disclaimer"]
 
   return (
-    <div className="min-h-screen">
+    <div data-ambient-in-flow className="relative z-10 min-h-screen">
       <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 sm:pt-20 pb-16">
         <div className="glass rounded-2xl p-6 sm:p-8 border border-dc-border/40">
           <div className="flex items-center gap-3 mb-4">

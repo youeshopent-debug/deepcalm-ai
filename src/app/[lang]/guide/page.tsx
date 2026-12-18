@@ -1,11 +1,11 @@
 import type { Locale } from "@/types"
 import { getDict } from "@/lib/getDict"
-import { getGuides } from "@/content/guides"
+import { getGuides, getGuideLocale } from "@/content/guides"
 import Link from "next/link"
 import { BookOpen } from "lucide-react"
 
 export async function generateStaticParams() {
-  return [{ lang: "zh" }, { lang: "en" }, { lang: "ms" }]
+  return ["zh", "en", "ms", "ja", "ko", "th", "es"].map(lang => ({ lang }))
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }) {
@@ -40,37 +40,37 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
 export default async function GuidePage({ params }: { params: Promise<{ lang: string }> }) {
   const { lang } = await params
   const dict = await getDict(lang as Locale)
-  const guides = getGuides(lang)
+  const guideLocale = getGuideLocale(lang)
+  const guides = getGuides(guideLocale)
+  const fallbackLanguage: Record<string, string> = { ja: "以下のガイドは英語版です。", ko: "아래 가이드는 영어로 제공됩니다.", th: "คู่มือด้านล่างเป็นภาษาอังกฤษ", es: "Las guías siguientes están en inglés." }
 
   return (
-    <div className="min-h-screen">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 sm:pt-20 pb-16">
-        <div className="glass rounded-2xl p-6 sm:p-8 border border-dc-border/40">
+    <div data-ambient-in-flow className="relative z-10 min-h-screen">
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-16">
+        <div className="bg-[#f8fcf9] rounded-2xl p-6 sm:p-8 border border-dc-border/40">
           <div className="flex items-center gap-3 mb-3">
-            <BookOpen className="w-7 h-7 text-dc-accent" />
-            <h1 className="text-3xl sm:text-4xl font-bold text-dc-text">
+            <BookOpen className="w-7 h-7 text-[#215640]" />
+            <h1 className="text-3xl sm:text-4xl font-bold text-[#17352a]">
               {dict.guide.title}
             </h1>
           </div>
-          <p className="text-dc-muted/80 text-base sm:text-lg leading-relaxed">
+          <p className="text-[#375e4e] text-base sm:text-lg leading-relaxed">
             {dict.guide.subtitle}
           </p>
         </div>
 
+        {lang !== guideLocale && <p className="mt-5 rounded-xl bg-[#f8fcf9] p-3 text-sm text-[#17352a]">{fallbackLanguage[lang] ?? "Guides available in English."}</p>}
         <div className="grid gap-6 sm:gap-8 sm:grid-cols-2 mt-10">
           {guides.map((guide) => (
             <Link
               key={guide.slug}
-              href={`/${lang}/guide/${guide.slug}`}
-              className="group glass rounded-2xl p-6 border border-dc-border/40 hover:border-dc-accent/30 transition-colors"
+              href={`/${guideLocale}/guide/${guide.slug}`}
+              className="group bg-[#f8fcf9] rounded-2xl p-6 border border-dc-border/40 hover:border-dc-accent/30 transition-colors"
             >
-              <span className="text-xs font-medium text-dc-accent uppercase tracking-wider">
-                {dict.guide[`category_${guide.category}` as keyof typeof dict.guide] as string}
-              </span>
-              <h2 className="text-lg font-semibold text-dc-text mt-2 group-hover:text-dc-accent transition-colors">
+              <h2 className="text-lg font-semibold text-[#17352a] mt-2 group-hover:text-dc-accent transition-colors">
                 {guide.title}
               </h2>
-              <p className="text-dc-muted/80 text-sm mt-2 line-clamp-2">{guide.description}</p>
+              <p className="text-[#375e4e] text-sm mt-2 leading-relaxed">{guide.description}</p>
               <span className="inline-block text-dc-accent text-sm font-medium mt-4">
                 {dict.guide.readMore} →
               </span>
