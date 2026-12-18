@@ -45,6 +45,7 @@ interface LibraryCardProps {
   description: string
   category: string
   locale: Locale
+  articleLocale?: Locale
   onStartMeditation?: (slug: string, emotion: string) => void
   onStartCounseling?: (slug: string, title: string) => void
 }
@@ -63,7 +64,7 @@ const COUNSEL_LABEL: Record<Locale, string> = {
   ko: "AI 멘토에게 문의", th: "ปรึกษา AI Mentor", es: "Consultar Mentor IA",
 }
 
-export default function LibraryCard({ slug, title, hook, description, category, locale, onStartMeditation, onStartCounseling }: LibraryCardProps) {
+export default function LibraryCard({ slug, title, hook, description, category, locale, articleLocale = locale, onStartMeditation, onStartCounseling }: LibraryCardProps) {
   const catName = CATEGORY_NAMES[category]?.[locale] || category
   const gradient = CATEGORY_GRADIENTS[category] || "bg-gradient-to-br from-nord-accent/20 to-nord-accent/5"
   const glow = CATEGORY_GLOW[category] || "nord-accent"
@@ -83,7 +84,7 @@ export default function LibraryCard({ slug, title, hook, description, category, 
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 20 }}
+      initial={false}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-40px" }}
       transition={{ duration: 0.4, ease: "easeOut" }}
@@ -163,12 +164,12 @@ export default function LibraryCard({ slug, title, hook, description, category, 
 
           {/* 阅读入口 — 次要操作 */}
           <Link
-            href={`/${locale}/library/${slug}`}
+            href={`/${articleLocale}/library/${slug}`}
             className="flex items-center justify-between text-xs text-nord-text/40 group-hover:text-nord-text/60 transition-colors duration-300 px-1 pt-1"
           >
             <span className="flex items-center gap-1.5">
               <BookOpen className="w-3.5 h-3.5" />
-              {READ_LABEL[locale] || READ_LABEL.en}
+              {READ_LABEL[locale] || READ_LABEL.en}{articleLocale !== locale && " (English)"}
             </span>
             <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform duration-300" />
           </Link>

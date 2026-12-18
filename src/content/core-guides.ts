@@ -1,4 +1,5 @@
 import type { Locale } from "@/types"
+import { p1GuideCopy, p1GuideSources } from "./p1-guides"
 import { lifeStageGuideCopy, lifeStageGuideSources } from "./life-stage-guides"
 import { lossSpecificCopy, lossSpecificSources } from "./loss-specific-guides"
 import { mindfulnessSpecificCopy, mindfulnessSpecificSources } from "./mindfulness-specific-guides"
@@ -181,8 +182,21 @@ export function findEditorialGuide(locale: Locale, slug: string) {
     const copy = coreGuides[locale]?.[slug]
     return copy ? { copy, source: guideSources[slug] } : undefined
   }
-  return findLocalized(locale, slug, selfWorthGuideSources, selfWorthGuideCopy)
+  return findLocalized(locale, slug, p1GuideSources, p1GuideCopy)
+    ?? findLocalized(locale, slug, selfWorthGuideSources, selfWorthGuideCopy)
     ?? findLocalized(locale, slug, lifeStageGuideSources, lifeStageGuideCopy)
     ?? findLocalized(locale, slug, lossSpecificSources, lossSpecificCopy)
     ?? findLocalized(locale, slug, mindfulnessSpecificSources, mindfulnessSpecificCopy)
+}
+
+// A published edition has distinct topic-specific copy, or a dedicated practical tool page.
+export const libraryLocales: Locale[] = ["zh","en","ms","ja","ko","th","es"]
+export function hasLibraryEdition(locale: Locale, slug: string): boolean {
+  return ["insomnia","sleep-hygiene","journaling"].includes(slug) || Boolean(findEditorialGuide(locale, slug))
+}
+export function libraryEditionLocale(locale: Locale, slug: string): Locale {
+  return hasLibraryEdition(locale,slug) ? locale : "en"
+}
+export function libraryAlternates(slug: string) {
+  return Object.fromEntries(libraryLocales.filter(locale=>hasLibraryEdition(locale,slug)).map(locale=>[locale,`https://deepcalm-ai.com/${locale}/library/${slug}`]))
 }

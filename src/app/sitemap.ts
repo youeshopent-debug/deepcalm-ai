@@ -1,4 +1,5 @@
 import { getGuides, guideLocales } from "@/content/guides"
+import { hasLibraryEdition } from "@/content/core-guides"
 import { getAllSlugs } from "@/content/topics"
 import type { Locale } from "@/types"
 import type { MetadataRoute } from "next"
@@ -7,7 +8,7 @@ const BASE_URL = "https://deepcalm-ai.com"
 const locales: Locale[] = ["zh", "en", "ms", "ja", "ko", "th", "es"]
 
 /** 静态引导页 slug（不在 topicMeta 中，属于独立页面） */
-const STATIC_GUIDE_SLUGS = ["cbt-i-7day-plan", "sleep-science-guide"] as const
+const STATIC_GUIDE_SLUGS = ["cbt-i-7day-plan"] as const
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const topicSlugs = getAllSlugs()
@@ -23,7 +24,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   }
 
   for (const lang of locales) {
-    for (const page of ["support", "tools", "wind-down", "library", "guide", "about", "editorial-policy", "science-trust"]) {
+    for (const page of ["support", "tools", "wind-down", "library", "guide", "about", "editorial-policy", "privacy", "terms", "sanctuary"]) {
       entries.push({ url: `${BASE_URL}/${lang}/${page}` })
     }
   }
@@ -31,6 +32,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   // Topic routes declare the corresponding library page as canonical.
   for (const lang of locales) {
     for (const slug of topicSlugs) {
+      if (!hasLibraryEdition(lang, slug)) continue
       entries.push({
         url: `${BASE_URL}/${lang}/library/${slug}`,
         changeFrequency: "monthly",
@@ -39,7 +41,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     }
   }
 
-  // 4. 独立引导页（不在 topicMeta 内）: /[lang]/library/cbt-i-7day-plan, sleep-science-guide (7 × 2 = 14 条)
+  // Dedicated seven-day sleep observation plan.
   for (const lang of locales) {
     for (const slug of STATIC_GUIDE_SLUGS) {
       entries.push({

@@ -16,6 +16,7 @@ interface LibraryFilterableGridProps {
   allTopics: Topic[]
   categoriesWithTopics: Array<{ cat: string; topics: Topic[] }>
   locale: Locale
+  articleLocales?: Record<string, Locale>
 }
 
 export default function LibraryFilterableGrid({
@@ -23,6 +24,7 @@ export default function LibraryFilterableGrid({
   allTopics,
   categoriesWithTopics,
   locale,
+  articleLocales = {},
 }: LibraryFilterableGridProps) {
   const [activeCategory, setActiveCategory] = useState<string | null>(null)
   const [meditatingSlug, setMeditatingSlug] = useState<string | null>(null)
@@ -93,6 +95,7 @@ export default function LibraryFilterableGrid({
                     description={topic.description}
                     category={topic.category}
                     locale={locale}
+                    articleLocale={articleLocales[topic.slug] ?? locale}
                     onStartMeditation={handleStartMeditation}
                     onStartCounseling={handleStartCounseling}
                   />

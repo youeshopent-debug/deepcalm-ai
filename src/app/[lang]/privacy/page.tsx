@@ -50,7 +50,7 @@ export default async function PrivacyPage({ params }: { params: Promise<{ lang: 
     { id: "contact", title: c.contact[0], desc: c.contact[1], link: ["mailto:youeshopent@gmail.com", "youeshopent@gmail.com"] },
   ]
   return (
-    <main className="relative min-h-screen px-4 py-10 sm:px-6 sm:py-16">
+    <main data-ambient-in-flow className="relative z-10 min-h-screen px-4 pb-12 pt-24 sm:px-6">
       <div className="mx-auto max-w-4xl overflow-hidden rounded-[2rem] border border-[#c9d9d0] bg-[#f8fcf9] text-[#172a24] shadow-xl">
         <header className="bg-gradient-to-br from-[#143a30] to-[#224e43] px-6 py-8 text-[#f5fcf7] sm:px-12 sm:py-12">
           <div className="mb-5 inline-flex rounded-2xl border border-[#77a898] bg-[#285548] p-3 text-[#daf5e7]">
