@@ -1,6 +1,5 @@
-import { editorialCopy } from "@/lib/editorial-copy"
+import { editorialCopy, publicEditorial } from "@/lib/editorial-copy"
 import type { Locale } from "@/types"
-import { getDict } from "@/lib/getDict"
 import { FileCheck } from "lucide-react"
 
 const locales: Locale[] = ["zh", "en", "ms", "ja", "ko", "th", "es"]
@@ -37,12 +36,14 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
 
 export default async function EditorialPolicyPage({ params }: { params: Promise<{ lang: string }> }) {
   const { lang } = await params
-  const dict = await getDict(lang as Locale)
-  const e = dict.editorial
+  const p = publicEditorial[lang as Locale] ?? publicEditorial.en
   const copy = editorialCopy[lang as Locale] ?? editorialCopy.en
 
   const sections = [
-    { title: e.section6_title, desc: e.section6_desc },
+    { title: p[8], desc: p[9] },
+    { title: p[10], desc: p[11] },
+    { title: p[12], desc: p[13] },
+    { title: p[6], desc: p[7] },
   ]
 
   return (

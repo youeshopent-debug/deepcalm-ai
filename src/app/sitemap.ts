@@ -1,3 +1,4 @@
+import { getGuides, guideLocales } from "@/content/guides"
 import { getAllSlugs } from "@/content/topics"
 import type { Locale } from "@/types"
 import type { MetadataRoute } from "next"
@@ -47,6 +48,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
         priority: 0.6,
       })
     }
+  }
+
+  // Legacy guides have three distinct and actually localized versions.
+  for (const lang of guideLocales) {
+    for (const guide of getGuides(lang)) entries.push({ url: `${BASE_URL}/${lang}/guide/${guide.slug}` })
   }
 
   return entries
